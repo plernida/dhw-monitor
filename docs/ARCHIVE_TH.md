@@ -24,6 +24,9 @@
 | ตารางสถานีรายวัน | `stations/daily/station_daily_YYYYMMDD.json` |
 | พยากรณ์สถานี 1–30, 31–60, 61–90 วัน (ทดสอบ) | `stations/forecast/station_forecast_YYYYMMDD.json` |
 | อนุกรมเวลาสถานีทุกวัน | `stations/station_timeseries.csv` |
+| **สถานีทุ่น: ระดับ 0–6 ปัจจุบัน + พยากรณ์ 30/60/90 วัน** | `stations/buoy/buoy_stations_YYYYMMDD.json` |
+| อนุกรมเวลาสถานีทุ่น | `stations/buoy_timeseries.csv` |
+| **มาตรวัด (scale แบบภาพที่ 18 ในรายงาน) ของทุ่นและสถานี** | `gauge/YYYYMMDD/<ID>.svg`, ล่าสุด `gauge/latest/<ID>.svg` (ID = BUOY-1…10, EGTDL1…15) |
 | ข้อมูลรายวัน (ไฟล์และสถานะทุ่น) | `days/YYYYMMDD.json` |
 
 ชั้นข้อมูล (`<layer>`), EPSG:4326, กริด 0.05° (north-up)
@@ -44,6 +47,26 @@
 ตัวอย่างหน้าเว็บ (Leaflet): `https://plernida.github.io/dhw-monitor/` (`web/index.html`)
 - เลือกวันที่และชั้นข้อมูลได้
 - คลิกแผนที่เพื่ออ่านค่าจาก COG ด้วย geotiff.js (HTTP range request ไม่ต้องมีเซิร์ฟเวอร์)
+
+## 2.1 สถานีทุ่น (ระดับ 0–6 ต่อทุ่น)
+ทุกวันคำนวณสำหรับทุ่นทุกตัวใน `bleaching/static/buoy_sites.csv` ที่มีพิกัด
+- **อุณหภูมิ 30 วัน:** ใช้ค่าจากทุ่น (QC รายวัน) ในวันที่มีข้อมูล วันที่ไม่มีใช้ SST′ ของกริด (CRW + Δ, รายงาน 9.3)
+- **เกณฑ์:** θ = MMM(กริด) + m_j + δ
+  - m_j = ค่าต่าง MMM ของทุ่น
+  - δ = 1.0 หรือ 0.75 ที่เกาะมัน
+- **HSS:** นับช่วง 5 วันที่ค่าเฉลี่ย > θ ได้ระดับ 0–6
+- **พยากรณ์:** สมการของรายงาน 9.3 ใช้ climatology และ bias ของ Data Logger ที่ใกล้ที่สุด
+- **คอลัมน์ `source`:**
+  - `buoy` = มีข้อมูลทุ่น ≥ 24 วันใน 30 วัน
+  - `buoy + CRW reanalysis`
+  - `CRW reanalysed by nearby buoy`
+  - `CRW (waiting for buoy data)`
+
+ขณะยังไม่มีข้อมูลทุ่น
+- พิกัด BUOY-1…10 ใช้จุดติดตั้งหลัก 10 จุดจาก `buoy_candidate_sites.csv` ไปก่อน
+  - สีชัง 1–2, ล้าน 1–2, แสมสาร 1–2, มัน 1–4
+- ระดับ 0–6 คำนวณจาก CRW เมื่อทุ่นส่งข้อมูลจะเปลี่ยนเป็นค่าจากทุ่นอัตโนมัติ
+- **แก้พิกัดเป็นตำแหน่งจริงเมื่อติดตั้ง** และตรวจว่าเลข BUOY ตรงกับจุดจริง
 
 ## 3. WMS / API บนเซิร์ฟเวอร์ ทช. (ระยะต่อไป)
 - **WMS/WCS:** sync โฟลเดอร์ `archive/` ไปเซิร์ฟเวอร์ แล้วใช้ GeoServer ImageMosaic แบบมี TIME ได้ทันที ดู `docs/geoserver/`

@@ -4,7 +4,7 @@ make_new_station.py  --  add (or update) a station / buoy site in static/ so tha
 shows it in station_daily (any region) and, when its region has forecast coefficients, in station_forecast.
 
 What it writes (one row / column per station, existing rows of the same id are replaced):
-  static/station_thresholds.csv     station, region, lat, lon, crw_lat, crw_lon, mmm_ctms, mmm_month, delta, forecast_lower
+  static/station_thresholds.csv     station, region, lat, lon, crw_lat, crw_lon, mmm_ctms, mmm_month, delta, forecast_lower, name_th
   static/station_climatology_doy.csv  CRW daily climatology 1991-2020 (31-day smoothed) at the station cell, doy 1-365
   static/station_monthly_bias.csv   sensor - CRW mean difference per month (0 until sensor data are given)
   static/stations.geojson
@@ -96,6 +96,7 @@ def main(argv):
     ap.add_argument("region"); ap.add_argument("delta", type=float)
     ap.add_argument("--crw", nargs="*", default=[]); ap.add_argument("--download", action="store_true")
     ap.add_argument("--sensor", default=None); ap.add_argument("--forecast_lower", type=float, default=0.5)
+    ap.add_argument("--name", default="", help="Thai station name shown on the website gauges")
     a = ap.parse_args(argv)
     files = a.crw
     if a.download:
@@ -121,7 +122,7 @@ def main(argv):
     ST = pd.read_csv(p)
     ST = ST[ST.station != a.station]
     row = dict(station=a.station, region=a.region, lat=a.lat, lon=a.lon, crw_lat=round(clat, 3), crw_lon=round(clon, 3),
-               mmm_ctms=mmm, mmm_month=mon, delta=a.delta, forecast_lower=a.forecast_lower)
+               mmm_ctms=mmm, mmm_month=mon, delta=a.delta, forecast_lower=a.forecast_lower, name_th=a.name)
     ST = pd.concat([ST, pd.DataFrame([row])], ignore_index=True)[list(row)]
     ST.to_csv(p, index=False)
     p = os.path.join(STATIC, "station_climatology_doy.csv")
