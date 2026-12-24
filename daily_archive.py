@@ -33,6 +33,7 @@ import glob
 import json
 import shutil
 import argparse
+import time
 import urllib.request
 import numpy as np
 import pandas as pd
@@ -42,7 +43,11 @@ sys.path.insert(0, os.path.join(HERE, "bleaching"))
 import web_bleaching_daily as W                     # all equations live there (one source of truth)
 from gauge_svg import gauge_svg
 
-ERDDAP = os.environ.get("ERDDAP", "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km")
+# ERDDAP servers with the same NOAA CRW 5 km daily product (same variable names); tried in this order
+ERDDAPS = [s for s in os.environ.get("ERDDAP", "").split(",") if s] or [
+    "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km",     # PacIOOS (Hawaii)
+    "https://coastwatch.pfeg.noaa.gov/erddap/griddap/NOAA_DHW",       # NOAA CoastWatch West Coast
+    "https://upwell.pfeg.noaa.gov/erddap/griddap/dhw_5km"]            # NOAA UAF
 DAYS_NEEDED = 150            # 84 DHW (taken from NOAA), 60 forecast predictors, 30+30 buoy bias
 BACKFILL_DAYS = 14           # recompute days missing from the archive within the last 14 days
 ARCHIVE = os.environ.get("ARCHIVE_DIR", os.path.join(HERE, "site", "archive"))
@@ -68,23 +73,33 @@ LAYERS = {
 
 # ----------------------------------------------------------------------
 def erddap_get(var_list, n_days, path):
-    """ERDDAP griddap subset for W.REGION, the last n_days time steps (index syntax 'last')."""
+    """ERDDAP griddap subset for W.REGION, the last n_days time steps (index syntax 'last').
+    Tries every server in ERDDAPS (both latitude orders), twice each."""
     r = W.REGION
-    sub = f"[last-{n_days - 1}:1:last][({r['lat_max']}):1:({r['lat_min']})][({r['lon_min']}):1:({r['lon_max']})]"
-    url = f"{ERDDAP}.nc?" + ",".join(v + sub for v in var_list)
-    print("download", url, flush=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "dhw-monitor (DMCR coral bleaching archive)"})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=1200) as f:
-                data = f.read()
-            if data[:3] != b"CDF":
-                raise IOError("not a netCDF3 file: " + data[:200].decode("latin1"))
-            open(path, "wb").write(data)
-            return path
-        except Exception as e:
-            print("   attempt", attempt + 1, "failed:", e, flush=True)
-    raise SystemExit("ERDDAP download failed")
+    errors = []
+    for attempt in range(2):
+        for server in ERDDAPS:
+            for la in [(r["lat_max"], r["lat_min"]), (r["lat_min"], r["lat_max"])]:
+                sub = f"[last-{n_days - 1}:1:last][({la[0]}):1:({la[1]})][({r['lon_min']}):1:({r['lon_max']})]"
+                url = f"{server}.nc?" + ",".join(v + sub for v in var_list)
+                print("download", url, flush=True)
+                req = urllib.request.Request(url, headers={"User-Agent": "dhw-monitor (DMCR coral bleaching archive)"})
+                try:
+                    with urllib.request.urlopen(req, timeout=300) as f:
+                        data = f.read()
+                    if data[:3] != b"CDF":
+                        raise IOError("not a netCDF3 file: " + data[:200].decode("latin1"))
+                    open(path, "wb").write(data)
+                    print("   ok:", server, f"{len(data) / 1e6:.1f} MB", flush=True)
+                    return path
+                except Exception as e:
+                    msg = str(e)
+                    print("   failed:", msg[:200], flush=True)
+                    errors.append(msg)
+                    if "timed out" in msg or "Connection" in msg or "Name or service" in msg:
+                        break                       # server unreachable: skip the other latitude order
+        time.sleep(60)
+    raise SystemExit("ERDDAP download failed on all servers")
 
 
 def download(workdir):
