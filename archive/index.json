@@ -1,0 +1,134 @@
+{
+ "title": "Coral bleaching heat stress, Thai waters (DMCR) - daily archive",
+ "method": "Monthly report November 2569: NOAA CRW 5 km + buoy reanalysis (L = 10 km); HSS 0-6",
+ "crs": "EPSG:4326",
+ "resolution_deg": 0.05,
+ "shape": [
+  170,
+  160
+ ],
+ "bounds": {
+  "south": 5.5,
+  "north": 14.0,
+  "west": 95.5,
+  "east": 103.5
+ },
+ "leaflet_bounds": [
+  [
+   5.5,
+   95.5
+  ],
+  [
+   14.0,
+   103.5
+  ]
+ ],
+ "dates": [
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+  "2026-12-21",
+  "2026-12-22"
+ ],
+ "first_date": "2026-12-09",
+ "latest_date": "2026-12-22",
+ "layers": {
+  "risk": {
+   "variable": "RISK_LEVEL",
+   "dtype": "uint8",
+   "nodata": 255,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/risk/risk_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/risk/risk_{YYYYMMDD}.png"
+  },
+  "hss": {
+   "variable": "HSS",
+   "dtype": "uint8",
+   "nodata": 255,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/hss/hss_{YYYYMMDD}.tif",
+   "png": null
+  },
+  "baa": {
+   "variable": "BAA",
+   "dtype": "uint8",
+   "nodata": 255,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/baa/baa_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/baa/baa_{YYYYMMDD}.png"
+  },
+  "dhw": {
+   "variable": "DHW",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/dhw/dhw_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/dhw/dhw_{YYYYMMDD}.png"
+  },
+  "hotspot": {
+   "variable": "HOTSPOT",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/hotspot/hotspot_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/hotspot/hotspot_{YYYYMMDD}.png"
+  },
+  "sst": {
+   "variable": "CRW_SST",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst/sst_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/sst/sst_{YYYYMMDD}.png"
+  },
+  "sst_adj": {
+   "variable": "SST_BUOY",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst_adj/sst_adj_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/sst_adj/sst_adj_{YYYYMMDD}.png"
+  },
+  "sst5d_adj": {
+   "variable": "SST_5D",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst5d_adj/sst5d_adj_{YYYYMMDD}.tif",
+   "png": null
+  },
+  "sst_delta": {
+   "variable": "SST_ADJ",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst_delta/sst_delta_{YYYYMMDD}.tif",
+   "png": null
+  },
+  "mmm_adj": {
+   "variable": "MMM_ADJ",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/mmm_adj/mmm_adj_{YYYYMMDD}.tif",
+   "png": null
+  },
+  "threshold": {
+   "variable": "THRESHOLD",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/threshold/threshold_{YYYYMMDD}.tif",
+   "png": null
+  }
+ },
+ "stations": {
+  "daily": "https://plernida.github.io/dhw-monitor/archive/stations/daily/station_daily_{YYYYMMDD}.json",
+  "forecast": "https://plernida.github.io/dhw-monitor/archive/stations/forecast/station_forecast_{YYYYMMDD}.json",
+  "timeseries": "https://plernida.github.io/dhw-monitor/archive/stations/station_timeseries.csv",
+  "geojson": "https://plernida.github.io/dhw-monitor/archive/stations/stations.geojson"
+ },
+ "legends": {
+  "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
+  "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
+ },
+ "updated_utc": "2026-12-24T13:31:47Z"
+}

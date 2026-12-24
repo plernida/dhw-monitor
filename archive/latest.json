@@ -1,0 +1,41 @@
+{
+ "latest_date": "2026-12-22",
+ "bounds": {
+  "south": 5.5,
+  "north": 14.0,
+  "west": 95.5,
+  "east": 103.5
+ },
+ "leaflet_bounds": [
+  [
+   5.5,
+   95.5
+  ],
+  [
+   14.0,
+   103.5
+  ]
+ ],
+ "files": {
+  "cog_risk": "https://plernida.github.io/dhw-monitor/archive/cog/risk/risk_20261222.tif",
+  "png_risk": "https://plernida.github.io/dhw-monitor/archive/png/risk/risk_20261222.png",
+  "cog_hss": "https://plernida.github.io/dhw-monitor/archive/cog/hss/hss_20261222.tif",
+  "cog_baa": "https://plernida.github.io/dhw-monitor/archive/cog/baa/baa_20261222.tif",
+  "png_baa": "https://plernida.github.io/dhw-monitor/archive/png/baa/baa_20261222.png",
+  "cog_dhw": "https://plernida.github.io/dhw-monitor/archive/cog/dhw/dhw_20261222.tif",
+  "png_dhw": "https://plernida.github.io/dhw-monitor/archive/png/dhw/dhw_20261222.png",
+  "cog_hotspot": "https://plernida.github.io/dhw-monitor/archive/cog/hotspot/hotspot_20261222.tif",
+  "png_hotspot": "https://plernida.github.io/dhw-monitor/archive/png/hotspot/hotspot_20261222.png",
+  "cog_sst": "https://plernida.github.io/dhw-monitor/archive/cog/sst/sst_20261222.tif",
+  "png_sst": "https://plernida.github.io/dhw-monitor/archive/png/sst/sst_20261222.png",
+  "cog_sst_adj": "https://plernida.github.io/dhw-monitor/archive/cog/sst_adj/sst_adj_20261222.tif",
+  "png_sst_adj": "https://plernida.github.io/dhw-monitor/archive/png/sst_adj/sst_adj_20261222.png",
+  "cog_sst5d_adj": "https://plernida.github.io/dhw-monitor/archive/cog/sst5d_adj/sst5d_adj_20261222.tif",
+  "cog_sst_delta": "https://plernida.github.io/dhw-monitor/archive/cog/sst_delta/sst_delta_20261222.tif",
+  "cog_mmm_adj": "https://plernida.github.io/dhw-monitor/archive/cog/mmm_adj/mmm_adj_20261222.tif",
+  "cog_threshold": "https://plernida.github.io/dhw-monitor/archive/cog/threshold/threshold_20261222.tif",
+  "stations_daily": "https://plernida.github.io/dhw-monitor/archive/stations/daily/station_daily_20261222.json",
+  "stations_forecast": "https://plernida.github.io/dhw-monitor/archive/stations/forecast/station_forecast_20261222.json"
+ },
+ "buoys": []
+}

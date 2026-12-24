@@ -1,0 +1,51 @@
+[
+ {
+  "value": 0,
+  "hss": 0,
+  "name": "No Stress",
+  "name_th": "ไม่มีภาวะความร้อน",
+  "color": "#C8FAFA"
+ },
+ {
+  "value": 1,
+  "hss": 1,
+  "name": "Watch",
+  "name_th": "เฝ้าระวัง",
+  "color": "#FFF000"
+ },
+ {
+  "value": 2,
+  "hss": 2,
+  "name": "Warning",
+  "name_th": "เตือนภัย",
+  "color": "#FAAA0A"
+ },
+ {
+  "value": 3,
+  "hss": 3,
+  "name": "Alert 1",
+  "name_th": "ภัยระดับ 1",
+  "color": "#F00000"
+ },
+ {
+  "value": 4,
+  "hss": 4,
+  "name": "Alert 2",
+  "name_th": "ภัยระดับ 2",
+  "color": "#960000"
+ },
+ {
+  "value": 5,
+  "hss": 5,
+  "name": "Alert 3",
+  "name_th": "ภัยระดับ 3",
+  "color": "#A05024"
+ },
+ {
+  "value": 6,
+  "hss": 6,
+  "name": "Alert 4",
+  "name_th": "ภัยระดับ 4",
+  "color": "#F000F0"
+ }
+]

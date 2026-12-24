@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-16",
+ "files": {
+  "cog_risk": "cog/risk/risk_20261216.tif",
+  "png_risk": "png/risk/risk_20261216.png",
+  "cog_hss": "cog/hss/hss_20261216.tif",
+  "cog_baa": "cog/baa/baa_20261216.tif",
+  "png_baa": "png/baa/baa_20261216.png",
+  "cog_dhw": "cog/dhw/dhw_20261216.tif",
+  "png_dhw": "png/dhw/dhw_20261216.png",
+  "cog_hotspot": "cog/hotspot/hotspot_20261216.tif",
+  "png_hotspot": "png/hotspot/hotspot_20261216.png",
+  "cog_sst": "cog/sst/sst_20261216.tif",
+  "png_sst": "png/sst/sst_20261216.png",
+  "cog_sst_adj": "cog/sst_adj/sst_adj_20261216.tif",
+  "png_sst_adj": "png/sst_adj/sst_adj_20261216.png",
+  "cog_sst5d_adj": "cog/sst5d_adj/sst5d_adj_20261216.tif",
+  "cog_sst_delta": "cog/sst_delta/sst_delta_20261216.tif",
+  "cog_mmm_adj": "cog/mmm_adj/mmm_adj_20261216.tif",
+  "cog_threshold": "cog/threshold/threshold_20261216.tif",
+  "stations_daily": "stations/daily/station_daily_20261216.json",
+  "stations_forecast": "stations/forecast/station_forecast_20261216.json"
+ },
+ "buoys": []
+}
