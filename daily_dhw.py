@@ -276,11 +276,11 @@ def update_bleaching_history(date, value):
         history = {}
 
     # บันทึกค่าของวันนี้
-        history[date.strftime("%Y-%m-%d")] = float(value)
+    history[date.strftime("%Y-%m-%d")] = float(value)
 
     # save กลับ
-        with open(filepath, "w") as f:
-            json.dump(history, f, indent=2)
+    with open(filepath, "w") as f:
+        json.dump(history, f, indent=2)
 
 
 
@@ -336,9 +336,6 @@ try:
     for week_idx in range(6):
         plot_dhw_week(lon, lat, dhw_weeks[week_idx], date_labels[week_idx], 
                      f"static/{today.strftime('%Y-%m-%d')}_week_{week_idx+1:02d}.png")
-    
-    bleaching_area = (xr.where(dhw_total >= 5, 1, 0).sum() / dhw_total.size * 100).item()
-    update_bleaching_history(today, bleaching_area)
     
     print("All files generated successfully!")
     

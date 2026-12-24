@@ -1,0 +1,11 @@
+﻿buoy_id,latitude,longitude,area,region,nearest_logger,mmm_bias,active,note
+BUOY-1,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-2,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-3,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-4,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-5,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-6,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-7,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-8,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-9,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
+BUOY-10,,,,east,,,1,กรอกพิกัดจาก Buoy/buoy_master.csv เมื่อติดตั้ง (แถวที่ไม่มีพิกัดจะไม่ถูกใช้)
