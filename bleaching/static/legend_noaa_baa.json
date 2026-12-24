@@ -1,0 +1,42 @@
+[
+ {
+  "value": 0,
+  "name": "No Stress",
+  "color": "#C8FAFA"
+ },
+ {
+  "value": 1,
+  "name": "Bleaching Watch",
+  "color": "#FFF000"
+ },
+ {
+  "value": 2,
+  "name": "Bleaching Warning",
+  "color": "#FAAA0A"
+ },
+ {
+  "value": 3,
+  "name": "Alert Level 1",
+  "color": "#F00000"
+ },
+ {
+  "value": 4,
+  "name": "Alert Level 2",
+  "color": "#960000"
+ },
+ {
+  "value": 5,
+  "name": "Alert Level 3",
+  "color": "#A05024"
+ },
+ {
+  "value": 6,
+  "name": "Alert Level 4",
+  "color": "#F000F0"
+ },
+ {
+  "value": 7,
+  "name": "Alert Level 5",
+  "color": "#7800B4"
+ }
+]

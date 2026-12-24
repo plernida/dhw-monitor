@@ -1,0 +1,230 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.54266,
+     11.6239
+    ]
+   },
+   "properties": {
+    "station": "EGTDL1",
+    "threshold_crw": 31.239,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.51847,
+     11.84536
+    ]
+   },
+   "properties": {
+    "station": "EGTDL2",
+    "threshold_crw": 31.276,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.39841,
+     11.98014
+    ]
+   },
+   "properties": {
+    "station": "EGTDL3",
+    "threshold_crw": 31.312,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.29935,
+     12.14367
+    ]
+   },
+   "properties": {
+    "station": "EGTDL4",
+    "threshold_crw": 31.28,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.68648,
+     12.61404
+    ]
+   },
+   "properties": {
+    "station": "EGTDL5",
+    "threshold_crw": 31.16,
+    "delta": 0.75
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.68673,
+     12.60972
+    ]
+   },
+   "properties": {
+    "station": "EGTDL6",
+    "threshold_crw": 31.16,
+    "delta": 0.75
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.45039,
+     12.5831
+    ]
+   },
+   "properties": {
+    "station": "EGTDL7",
+    "threshold_crw": 31.138,
+    "delta": 0.75
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.44621,
+     12.52736
+    ]
+   },
+   "properties": {
+    "station": "EGTDL8",
+    "threshold_crw": 31.378,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.04342,
+     12.66489
+    ]
+   },
+   "properties": {
+    "station": "EGTDL9",
+    "threshold_crw": 31.12,
+    "delta": 0.75
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.92753,
+     12.53466
+    ]
+   },
+   "properties": {
+    "station": "EGTDL10",
+    "threshold_crw": 31.163,
+    "delta": 0.75
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.81544,
+     13.15454
+    ]
+   },
+   "properties": {
+    "station": "EGTDL11",
+    "threshold_crw": 31.338,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.80795,
+     13.11786
+    ]
+   },
+   "properties": {
+    "station": "EGTDL12",
+    "threshold_crw": 31.348,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.77202,
+     12.92844
+    ]
+   },
+   "properties": {
+    "station": "EGTDL13",
+    "threshold_crw": 31.373,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.83889,
+     12.76174
+    ]
+   },
+   "properties": {
+    "station": "EGTDL14",
+    "threshold_crw": 31.406,
+    "delta": 1.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.96365,
+     12.60156
+    ]
+   },
+   "properties": {
+    "station": "EGTDL15",
+    "threshold_crw": 31.373,
+    "delta": 1.0
+   }
+  }
+ ]
+}
