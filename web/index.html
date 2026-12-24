@@ -34,6 +34,14 @@
       <option value="sst">SST NOAA CRW (°C)</option>
       <option value="dhw">DHW (°C-weeks)</option>
       <option value="hotspot">HotSpot (°C)</option>
+      <option value="ssta_adj">SST Anomaly ปรับด้วยทุ่น (°C)</option>
+      <option value="ssta">SST Anomaly NOAA CRW (°C)</option>
+      <option value="sst_pred_m1">SST พยากรณ์ 1–30 วัน (ทดสอบ)</option>
+      <option value="sst_pred_m2">SST พยากรณ์ 31–60 วัน (ทดสอบ)</option>
+      <option value="sst_pred_m3">SST พยากรณ์ 61–90 วัน (ทดสอบ)</option>
+      <option value="ssta_pred_m1">SST Anomaly พยากรณ์ 1–30 วัน (ทดสอบ)</option>
+      <option value="ssta_pred_m2">SST Anomaly พยากรณ์ 31–60 วัน (ทดสอบ)</option>
+      <option value="ssta_pred_m3">SST Anomaly พยากรณ์ 61–90 วัน (ทดสอบ)</option>
     </select></label>
   <label><input type="checkbox" id="st" checked> สถานี Data Logger</label>
   <label><input type="checkbox" id="by" checked> ทุ่น</label>
@@ -54,6 +62,9 @@ const LEG = {
   sst_adj: ["26 °C", "33 °C", "linear-gradient(90deg,#30123b,#4686fb,#1ae4b6,#a2fc3c,#fabb39,#e4460a,#7a0403)"],
   dhw: ["0", "16 °C-weeks", "linear-gradient(90deg,#ffffcc,#feb24c,#fc4e2a,#800026)"],
   hotspot: ["0", "3 °C", "linear-gradient(90deg,#ffffcc,#feb24c,#fc4e2a,#800026)"]};
+const SSTA_LEG = ["−3 °C", "+3 °C", "linear-gradient(90deg,#053061,#4393c3,#f7f7f7,#d6604d,#67001f)"];
+["ssta", "ssta_adj", "ssta_pred_m1", "ssta_pred_m2", "ssta_pred_m3"].forEach(k => LEG[k] = SSTA_LEG);
+["sst_pred_m1", "sst_pred_m2", "sst_pred_m3"].forEach(k => LEG[k] = LEG.sst);
 
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 const abs = u => /^https?:/.test(u) ? u : BASE + u;
@@ -71,6 +82,7 @@ async function init() {
 
 async function draw() {
   const d = document.getElementById("date").value, lay = document.getElementById("layer").value;
+  if (!idx.layers[lay]) { document.getElementById("note").textContent = "ยังไม่มีชั้นข้อมูลนี้ในคลัง"; return; }
   const png = idx.layers[lay].png;
   if (overlay) map.removeLayer(overlay);
   overlay = L.imageOverlay(abs(fill(png, d)), idx.leaflet_bounds, {opacity: .85}).addTo(map);
@@ -139,10 +151,13 @@ async function probe(e) {
   if (lat < b.south || lat > b.north || lng < b.west || lng > b.east) return;
   const out = [];
   for (const [lay, lab, unit] of [["sst", "SST CRW", "°C"], ["sst_adj", "SST′ (ทุ่น)", "°C"], ["threshold", "เกณฑ์", "°C"],
-                                  ["hss", "HSS", ""], ["dhw", "DHW", "°C-wk"], ["baa", "BAA", ""]]) {
-    const img = await cog(lay, d), [x0, , , y1] = img.getBoundingBox(), [rx, ry] = img.getResolution();
+                                  ["hss", "HSS", ""], ["dhw", "DHW", "°C-wk"], ["baa", "BAA", ""],
+                                  ["ssta_adj", "SSTA′", "°C"], ["sst_pred_m1", "SST พยากรณ์ 1–30 วัน", "°C"]]) {
+    if (!idx.layers[lay]) continue;
+    let img; try { img = await cog(lay, d); } catch (e) { delete tiffCache[abs(fill(idx.layers[lay].cog, d))]; continue; }
+    const [x0, , , y1] = img.getBoundingBox(), [rx, ry] = img.getResolution();
     const px = Math.floor((lng - x0) / rx), py = Math.floor((lat - y1) / ry);
-    const v = (await img.readRasters({window: [px, py, px + 1, py + 1]}))[0][0];
+    let v; try { v = (await img.readRasters({window: [px, py, px + 1, py + 1]}))[0][0]; } catch (e) { continue; }
     const nd = idx.layers[lay].nodata;
     out.push(`${lab}: ${v === nd ? "-" : (Number.isInteger(v) ? v : v.toFixed(2))} ${v === nd ? "" : unit}`);
   }

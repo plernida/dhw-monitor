@@ -80,6 +80,7 @@ BUOY_DAILY = os.path.join(HERE, "input_buoy", "buoy_daily.csv")   # dec_buoy_qc.
 BUOY_SITES = os.path.join(STATIC, "buoy_sites.csv")              # buoy_id, latitude, longitude, active, ...
 BUOY_TEMP_COLUMN = "ctd_temp"
 BUOY_L_KM = 10.0                    # influence radius L: weight = exp[-(r/L)^2]
+FORECAST_GRID_REGION = "east"      # coefficients (forecast_coefficients_daily.csv) used for the gridded SST prediction
 BUOY_MIN_DAYS = 10                  # a buoy is used when it has >= 10 QC days in the last 30 days
 MAKE_PNG = True
 # ======================================================================
@@ -170,6 +171,67 @@ def read_mmm(lat, lon):
     ix = np.abs(mlo[:, None] - lon[None, :]).argmin(0)
     m = m[np.ix_(iy, ix)]
     return np.where((m > 0) & (m < 50), m, np.nan)
+
+
+def read_clim_month(lat, lon):
+    """NOAA CRW monthly mean SST climatology 1985-2012 (12, ny, nx) on the SST grid (same file as the MMM)."""
+    d = netcdf_file(os.path.join(STATIC, "crw_mmm_sst_thailand_1985-2012.nc"), "r", mmap=False)
+    mla = d.variables["lat"][:].astype(float)
+    mlo = d.variables["lon"][:].astype(float)
+    m = d.variables["clim_month"][:].astype("float32")
+    d.close()
+    iy = np.abs(mla[:, None] - lat[None, :]).argmin(0)
+    ix = np.abs(mlo[:, None] - lon[None, :]).argmin(0)
+    m = m[:, iy][:, :, ix]
+    return np.where((m > 0) & (m < 50), m, np.nan)
+
+
+def clim_daily(clim_month, days):
+    """Daily climatology for each date in `days` (n, ny, nx): linear interpolation between the monthly means,
+    each placed on the middle day of its month (cyclic Dec-Jan), as NOAA CRW does for its SST anomaly."""
+    mid = np.array([15.5, 45, 74.5, 105, 135.5, 166, 196.5, 227.5, 258, 288.5, 319, 349.5])
+    out = []
+    for d in pd.DatetimeIndex(days):
+        x = min(d.dayofyear, 365) - 0.5
+        k1 = np.searchsorted(mid, x)                   # first mid-month day >= x
+        k0 = (k1 - 1) % 12
+        k1 = k1 % 12
+        x0, x1 = mid[k0], mid[k1]
+        if x1 <= x0:
+            x1 += 365
+        xx = x + 365 if x < x0 else x
+        w = (xx - x0) / (x1 - x0)
+        out.append((1 - w) * clim_month[k0] + w * clim_month[k1])
+    return np.array(out, dtype="float32")
+
+
+def grid_forecast(sst60, dates60, clim_month, coef):
+    """Gridded SST prediction from NOAA CRW (report 9.3 regression, applied to every cell; CRW scale).
+    sst60 : CRW SST (60, ny, nx) for the 60 days ending on the issue day
+    A = CRW - C (C = daily climatology, clim_daily); A30, A7 = means of the last 30 / 7 days,
+    S60 = linear trend of A over 60 days x 30;  A_hat(k) = a_k + b_k A30 + c_k A7 + d_k S60, k = 1-90;
+    SST_hat(k) = C(day k) + A_hat(k).  Cells need >= 45 of 60 and >= 5 of the last 7 days.
+    Returns dict m -> (mean SST_hat, mean A_hat) for days 1-30, 31-60, 61-90."""
+    n, ny, nx = sst60.shape
+    C = clim_daily(clim_month, dates60)
+    A = (sst60 - C).reshape(n, -1)
+    ok = (np.sum(~np.isnan(A), 0) >= 45) & (np.sum(~np.isnan(A[-7:]), 0) >= 5)
+    Af = pd.DataFrame(A[:, ok]).interpolate(limit_direction="both").values
+    A30, A7 = Af[-30:].mean(0), Af[-7:].mean(0)
+    x = np.arange(n) - (n - 1) / 2
+    S60 = (x[:, None] * (Af - Af.mean(0))).sum(0) / (x ** 2).sum() * 30
+    fut = pd.date_range(pd.Timestamp(dates60[-1]) + pd.Timedelta(days=1), periods=90)
+    Cf = clim_daily(clim_month, fut).reshape(90, -1)[:, ok]
+    Ah = coef.a.values[:, None] + coef.b_A30.values[:, None] * A30 + coef.c_A7.values[:, None] * A7 \
+        + coef.d_S60.values[:, None] * S60
+    out = {}
+    for m in (1, 2, 3):
+        s = slice((m - 1) * 30, m * 30)
+        t, a = np.full(ny * nx, np.nan, "float32"), np.full(ny * nx, np.nan, "float32")
+        t[ok] = (Ah[s] + Cf[s]).mean(0)
+        a[ok] = Ah[s].mean(0)
+        out[m] = (t.reshape(ny, nx), a.reshape(ny, nx))
+    return out, fut
 
 
 # ----------------------------------------------------------------------
@@ -432,7 +494,7 @@ def write_nc(path, day, lat, lon, layers):
 
 
 def write_png(path, arr, kind):
-    """Transparent PNG overlay (north up). kind: 'baa', 'risk', 'sst', 'dhw', 'hotspot'."""
+    """Transparent PNG overlay (north up). kind: 'baa', 'risk', 'sst', 'dhw', 'hotspot', 'ssta'."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -443,7 +505,8 @@ def write_png(path, arr, kind):
         for k, c in enumerate(cols):
             rgba[arr == k] = to_rgba(c)
     else:
-        rng = {"sst": (26, 33, "turbo"), "dhw": (0, 16, "YlOrRd"), "hotspot": (0, 3, "YlOrRd")}[kind]
+        rng = {"sst": (26, 33, "turbo"), "dhw": (0, 16, "YlOrRd"), "hotspot": (0, 3, "YlOrRd"),
+               "ssta": (-3, 3, "RdBu_r")}[kind]
         cm = plt.get_cmap(rng[2])
         rgba = cm(np.clip((arr - rng[0]) / (rng[1] - rng[0]), 0, 1))
         rgba[np.isnan(arr)] = 0
@@ -524,6 +587,21 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
               "THRESHOLD": (thr, "degC", f"Project bleaching threshold MMM + delta (default {THRESHOLD_ADD}, threshold_areas.csv)"),
               "HSS": (h, "count", "Project 30-day Heat Stress Score 0-6"),
               "RISK_LEVEL": (rk, "level", "Project Bleaching Risk Level 0-6 (-1 no data)")}
+    # SST anomaly (CRW and buoy-reanalysed) and gridded SST prediction from CRW
+    cm = read_clim_month(lat, lon)
+    clim_d = clim_daily(cm, [day])[0]
+    layers["CLIM"] = (clim_d, "degC", "Daily SST climatology 1985-2012 (NOAA CRW monthly means, interpolated)")
+    layers["SSTA"] = (sst_d - clim_d, "degC", "SST anomaly = CRW SST - daily climatology (NOAA definition)")
+    layers["SSTA_ADJ"] = (sst_d + dsst[-1] - (clim_d + dmmm), "degC",
+                          "Buoy-reanalysed SST anomaly = SST' - (climatology + Delta_MMM); = SSTA without buoys")
+    CO_G = pd.read_csv(os.path.join(STATIC, "forecast_coefficients_daily.csv"))
+    CO_G = CO_G[CO_G.region == FORECAST_GRID_REGION].sort_values("lead_day")
+    if i >= 59 and len(CO_G) == 90:
+        fc, fut = grid_forecast(sst[i - 59:i + 1], dates[i - 59:i + 1], cm, CO_G)
+        for m, lab in [(1, "days 1-30"), (2, "days 31-60"), (3, "days 61-90")]:
+            layers[f"SST_PRED_M{m}"] = (fc[m][0], "degC", f"Predicted mean SST {lab} after {day:%Y-%m-%d} "
+                                        f"(CRW, regression report 9.3, coefficients '{FORECAST_GRID_REGION}'; test)")
+            layers[f"SSTA_PRED_M{m}"] = (fc[m][1], "degC", f"Predicted mean SST anomaly {lab} (test)")
     LA, LO = np.meshgrid(lat, lon, indexing="ij")
     # stations
     ST = pd.read_csv(os.path.join(STATIC, "station_thresholds.csv"))
