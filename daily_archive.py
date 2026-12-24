@@ -68,6 +68,14 @@ LAYERS = {
     "sst_delta": ("SST_ADJ", "float32", -999.0, None),
     "mmm_adj":   ("MMM_ADJ", "float32", -999.0, None),
     "threshold": ("THRESHOLD", "float32", -999.0, None),
+    "ssta":      ("SSTA", "float32", -999.0, "ssta"),        # CRW SST anomaly (vs NOAA daily climatology 1985-2012)
+    "ssta_adj":  ("SSTA_ADJ", "float32", -999.0, "ssta"),    # buoy-reanalysed SST anomaly (= ssta without buoys)
+    "sst_pred_m1": ("SST_PRED_M1", "float32", -999.0, "sst"),    # predicted mean SST, days 1-30 (CRW, test)
+    "sst_pred_m2": ("SST_PRED_M2", "float32", -999.0, "sst"),    # days 31-60
+    "sst_pred_m3": ("SST_PRED_M3", "float32", -999.0, "sst"),    # days 61-90
+    "ssta_pred_m1": ("SSTA_PRED_M1", "float32", -999.0, "ssta"),
+    "ssta_pred_m2": ("SSTA_PRED_M2", "float32", -999.0, "ssta"),
+    "ssta_pred_m3": ("SSTA_PRED_M3", "float32", -999.0, "ssta"),
 }
 
 
@@ -154,6 +162,8 @@ def archive_day(R, force=False):
     s, du = R["layers"]["CRW_SST"][0], R["layers"]["SST_ADJ"][0]
     R["layers"]["SST_BUOY"] = (s + du, "degC", "SST' = CRW SST + buoy correction Delta (report 9.3)")
     for name, (key, dtype, nodata, png) in LAYERS.items():
+        if key not in R["layers"]:                  # e.g. prediction needs 60 days of CRW
+            continue
         arr, units, desc = R["layers"][key]
         rel = f"cog/{name}/{name}_{tag}.tif"
         os.makedirs(os.path.dirname(os.path.join(ARCHIVE, rel)), exist_ok=True)
