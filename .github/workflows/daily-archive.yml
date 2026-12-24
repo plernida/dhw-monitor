@@ -11,6 +11,10 @@ on:
         description: "Recompute one day (YYYY-MM-DD), empty = newest day + gaps"
         required: false
         default: ""
+      force:
+        description: "Recompute the last 14 days already in the archive (after a method change)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,6 +60,8 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.day }}" ]; then
             python daily_archive.py --day "${{ github.event.inputs.day }}" --force
+          elif [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python daily_archive.py --force
           else
             python daily_archive.py
           fi

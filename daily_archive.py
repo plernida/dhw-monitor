@@ -220,8 +220,9 @@ def update_index(lat, lon):
                "gauge_latest": url("gauge/latest/{ID}.svg")},
               open(os.path.join(ARCHIVE, "latest.json"), "w"), indent=1)
     lg = os.path.join(ARCHIVE, "gauge", "latest")                 # stable URLs: gauge/latest/<ID>.svg
-    shutil.rmtree(lg, ignore_errors=True)
-    shutil.copytree(os.path.join(ARCHIVE, "gauge", days[-1]), lg)
+    if os.path.isdir(os.path.join(ARCHIVE, "gauge", days[-1])):
+        shutil.rmtree(lg, ignore_errors=True)
+        shutil.copytree(os.path.join(ARCHIVE, "gauge", days[-1]), lg)
     return dates
 
 
