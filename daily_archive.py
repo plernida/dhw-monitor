@@ -40,6 +40,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "bleaching"))
 import web_bleaching_daily as W                     # all equations live there (one source of truth)
+from gauge_svg import gauge_svg
 
 ERDDAP = os.environ.get("ERDDAP", "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km")
 DAYS_NEEDED = 150            # 84 DHW (taken from NOAA), 60 forecast predictors, 30+30 buoy bias
@@ -153,23 +154,39 @@ def archive_day(R, force=False):
         os.makedirs(os.path.dirname(os.path.join(ARCHIVE, rel)), exist_ok=True)
         json.dump(W.clean(data), open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8"), ensure_ascii=False)
         files[f"stations_{sub}"] = rel
+    # buoy stations (project level 0-6 now + forecast) and gauges of buoys and Data Logger stations
+    rel = f"stations/buoy/buoy_stations_{tag}.json"
+    os.makedirs(os.path.join(ARCHIVE, "stations", "buoy"), exist_ok=True)
+    json.dump(W.clean(R["buoys"]), open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    files["stations_buoy"] = rel
+    fc = {f["station"]: f for f in R["fc_rows"]}
+    gauges = [(b["buoy_id"], b) for b in R["buoys"]]
+    for r in R["rows"]:
+        g = dict(r, source="logger", temp_5d=r.get("sst_5d"), site_name=r.get("name_th", ""), area="")
+        g.update({k: v for k, v in fc.get(r["station"], {}).items() if k.startswith("hss_d")})
+        gauges.append((r["station"], g))
+    gdir = os.path.join(ARCHIVE, "gauge", tag)
+    os.makedirs(gdir, exist_ok=True)
+    for sid, g in gauges:
+        open(os.path.join(gdir, f"{sid}.svg"), "w", encoding="utf-8").write(gauge_svg(W.clean(g)))
+    files["gauges"] = f"gauge/{tag}/{{ID}}.svg"
     json.dump({"date": f"{day:%Y-%m-%d}", "files": files, "buoys": W.clean(R["bstat"])},
               open(os.path.join(ARCHIVE, "days", f"{tag}.json"), "w"), indent=1)
     return files
 
 
-def update_timeseries(rows_by_day):
-    p = os.path.join(ARCHIVE, "stations", "station_timeseries.csv")
+def update_timeseries(rows_by_day, name="station_timeseries.csv", key="station", cols=None):
+    p = os.path.join(ARCHIVE, "stations", name)
     new = pd.DataFrame([r for rows in rows_by_day for r in rows])
     if new.empty:
         return
-    cols = ["date", "station", "region", "lat", "lon", "sst", "sst_5d", "sst_buoy_adj", "hotspot", "dhw", "baa",
-            "threshold", "hss", "risk_level"]
+    cols = cols or ["date", "station", "region", "lat", "lon", "sst", "sst_5d", "sst_buoy_adj", "hotspot", "dhw", "baa",
+                    "threshold", "hss", "risk_level"]
     new = new[[c for c in cols if c in new.columns]]
     if os.path.exists(p):
         old = pd.read_csv(p, encoding="utf-8-sig")
-        new = pd.concat([old[~old.set_index(["date", "station"]).index.isin(new.set_index(["date", "station"]).index)], new])
-    new.sort_values(["date", "station"]).to_csv(p, index=False, encoding="utf-8-sig")
+        new = pd.concat([old[~old.set_index(["date", key]).index.isin(new.set_index(["date", key]).index)], new])
+    new.sort_values(["date", key]).to_csv(p, index=False, encoding="utf-8-sig")
 
 
 def update_index(lat, lon):
@@ -190,14 +207,22 @@ def update_index(lat, lon):
            "stations": {"daily": url("stations/daily/station_daily_{YYYYMMDD}.json"),
                         "forecast": url("stations/forecast/station_forecast_{YYYYMMDD}.json"),
                         "timeseries": url("stations/station_timeseries.csv"),
+                        "buoy": url("stations/buoy/buoy_stations_{YYYYMMDD}.json"),
+                        "buoy_timeseries": url("stations/buoy_timeseries.csv"),
+                        "gauge": url("gauge/{YYYYMMDD}/{ID}.svg"),
                         "geojson": url("stations/stations.geojson")},
            "legends": {"risk": url("legends/legend_project_risk.json"), "baa": url("legends/legend_noaa_baa.json")},
            "updated_utc": pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")}
     json.dump(idx, open(os.path.join(ARCHIVE, "index.json"), "w"), indent=1)
     last = json.load(open(os.path.join(ARCHIVE, "days", days[-1] + ".json")))
     json.dump({"latest_date": dates[-1], "bounds": bounds, "leaflet_bounds": idx["leaflet_bounds"],
-               "files": {k: url(v) for k, v in last["files"].items()}, "buoys": last["buoys"]},
+               "files": {k: url(v) for k, v in last["files"].items()}, "buoys": last["buoys"],
+               "gauge_latest": url("gauge/latest/{ID}.svg")},
               open(os.path.join(ARCHIVE, "latest.json"), "w"), indent=1)
+    lg = os.path.join(ARCHIVE, "gauge", "latest")                 # stable URLs: gauge/latest/<ID>.svg
+    if os.path.isdir(os.path.join(ARCHIVE, "gauge", days[-1])):
+        shutil.rmtree(lg, ignore_errors=True)
+        shutil.copytree(os.path.join(ARCHIVE, "gauge", days[-1]), lg)
     return dates
 
 
@@ -224,18 +249,21 @@ def main():
         todo = [i for i in good if dates[i] >= dates[good[-1]] - pd.Timedelta(days=BACKFILL_DAYS - 1)]
     os.makedirs(os.path.join(ARCHIVE, "days"), exist_ok=True)
     mmm = W.read_mmm(lat, lon)
-    done = []
+    done, done_b = [], []
     for i in todo:
         tag = f"{dates[i]:%Y%m%d}"
         if not a.force and os.path.exists(os.path.join(ARCHIVE, "days", tag + ".json")):
             continue
         R = W.compute_day(dates, lat, lon, sst, extra, i, mmm=mmm, verbose=(i == todo[-1]))
         archive_day(R)
-        done.append(R["rows"])
+        done.append(R["rows"]); done_b.append(R["buoys"])
         hss = R["layers"]["HSS"][0]
         print(f"archived {dates[i]:%Y-%m-%d}: cells with HSS>=1 = {int(np.nansum(hss >= 1))}, "
               f"stations = {len(R['rows'])}, forecasts = {len(R['fc_rows'])}", flush=True)
     update_timeseries(done)
+    update_timeseries(done_b, "buoy_timeseries.csv", "buoy_id",
+                      ["date", "buoy_id", "site_name", "area", "source", "buoy_days_30", "temp_today", "temp_5d",
+                       "threshold", "hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"])
     for f in ("legend_project_risk.json", "legend_noaa_baa.json"):
         os.makedirs(os.path.join(ARCHIVE, "legends"), exist_ok=True)
         shutil.copy(os.path.join(W.STATIC, f), os.path.join(ARCHIVE, "legends", f))

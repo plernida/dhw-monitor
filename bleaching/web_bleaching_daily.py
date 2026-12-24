@@ -19,6 +19,9 @@ One run makes, for one day (DAY):
     station_daily    : SST, 5-day SST, MMM, threshold, HotSpot, DHW, BAA, HSS, risk level
     station_forecast : SST and HSS forecast for days 1-30, 31-60, 61-90 (regression fitted on Data Logger
                        temperature, report 9.3; forecast criterion lowered by 0.5 deg C)
+  BUOY STATIONS (static/buoy_sites.csv rows with coordinates)
+    buoy_stations    : project level 0-6 from the buoy's own QC'd daily temperature (CRW SST' on days without
+                       buoy data) + forecast, and gauge/<buoy_id>.svg (report Fig 18 style)
 
 Outputs (OUT/YYYYMMDD/):
     grid_YYYYMMDD.nc, grid_YYYYMMDD.csv, png/<layer>_YYYYMMDD.png (+ png/bounds.json)
@@ -332,6 +335,79 @@ def station_forecast(t_obs, clim_doy, bias_month, dates, coef, thr_logger, lower
     return out
 
 
+def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL, BI, ST, CO_ALL):
+    """Project bleaching level 0-6 at every buoy station (buoy_sites.csv rows with coordinates, active = 1).
+    Daily temperature of the last 30 days: QC'd buoy temperature (input_buoy/buoy_daily.csv) on the days it
+    exists, otherwise SST' of the buoy cell (CRW + Delta, report 9.3).  Threshold (same scale as the series):
+        theta_j = MMM(cell) + m_j + delta_j      m_j = MMM bias of the buoy (buoy_adjustment); a buoy without
+                                                 its own data takes Delta_MMM of its cell (0 = CRW only)
+    HSS = number of 5-day blocks (>= 3 days) with mean > theta_j; level = HSS.  Forecast 1-30/31-60/61-90 days:
+    regression of report 9.3 with the nearest Data Logger's climatology and bias (station_forecast).
+    Returns rows (one per buoy, with the forecast) for the website gauges."""
+    if not os.path.exists(BUOY_SITES):
+        return []
+    S = pd.read_csv(BUOY_SITES, encoding="utf-8-sig")
+    S = S[S.latitude.notna() & S.longitude.notna() & (S.get("active", 1) != 0)]
+    D = pd.read_csv(BUOY_DAILY, parse_dates=["date"], encoding="utf-8-sig") if os.path.exists(BUOY_DAILY) else None
+    st = {b["buoy_id"]: b for b in bstat}
+    LA, LO = np.meshgrid(lat, lon, indexing="ij")
+    span = dates[i0:i + 1]
+    out = []
+    for s in S.itertuples():
+        d2 = (LA - s.latitude) ** 2 + (LO - s.longitude) ** 2
+        d2[~valid] = np.inf
+        iy, ix = np.unravel_index(np.argmin(d2), d2.shape)
+        if np.hypot(lat[iy] - s.latitude, (lon[ix] - s.longitude) * np.cos(np.radians(s.latitude))) * 111.0 > 15:
+            continue
+        b = st.get(s.buoy_id, {})
+        used = bool(b.get("used"))
+        delta = float(s.delta) if "delta" in S.columns and not pd.isna(s.delta) else THRESHOLD_ADD
+        m_j = float(b["mmm_bias"]) if used else float(dmmm[iy, ix])     # no own data: MMM' of the cell (neighbour buoys)
+        nb = (not used) and abs(float(sstp[-1, iy, ix] - sst[i, iy, ix])) > 1e-6 if not np.isnan(sst[i, iy, ix]) else False
+        theta = float(mmm[iy, ix]) + m_j + delta
+        series = pd.Series(sstp[:, iy, ix], index=span)          # SST' (= CRW where no buoy)
+        obs = pd.Series(np.nan, index=span)
+        if D is not None and used:
+            obs = D[D.buoy_id == s.buoy_id].set_index("date")[BUOY_TEMP_COLUMN].reindex(span)
+        t30 = obs.iloc[-30:].where(obs.iloc[-30:].notna(), series.iloc[-30:])
+        h = hss30(t30.values[:, None], np.array([theta]))[0]
+        n_obs = int(obs.iloc[-30:].notna().sum())
+        source = ("buoy" if n_obs >= 24 else "buoy + CRW reanalysis") if used else \
+                 ("CRW reanalysed by nearby buoy" if nb else "CRW (waiting for buoy data)")
+        row = dict(buoy_id=s.buoy_id, site_name=getattr(s, "site_name", ""), area=getattr(s, "area", ""),
+                   lat=float(s.latitude), lon=float(s.longitude), date=f"{dates[i]:%Y-%m-%d}",
+                   buoy_used=used, buoy_days_30=n_obs, source=source,
+                   temp_today=None if np.isnan(t30.iloc[-1]) else round(float(t30.iloc[-1]), 2),
+                   temp_5d=round(float(np.nanmean(t30.values[-5:])), 2), mmm_cell=round(float(mmm[iy, ix]), 2),
+                   mmm_bias=round(m_j, 3), delta=delta, threshold=round(theta, 3),
+                   hss=None if np.isnan(h) else int(h))
+        # forecast with the nearest Data Logger's climatology and bias
+        lg = getattr(s, "nearest_logger", None)
+        if not (isinstance(lg, str) and lg in ST.station.values):
+            k = ((ST.lat - s.latitude) ** 2 + (ST.lon - s.longitude) ** 2).idxmin(); lg = ST.station[k]
+        r = ST[ST.station == lg].iloc[0]
+        bias = BI[BI.station == lg].sort_values("month").bias_logger_minus_crw.values
+        CO = CO_ALL[CO_ALL.region == getattr(s, "region", r.region)].sort_values("lead_day")
+        row["forecast_logger"] = lg
+        if len(CO) == 90 and lg in CL.columns:
+            m_fc = m_j if (used or nb) else float(bias[int(r.mmm_month) - 1])
+            thr_fc = float(mmm[iy, ix]) + m_fc + delta
+            f = station_forecast(sst[i0:i + 1, iy, ix], CL[lg].values, bias, span, CO, thr_fc, r.forecast_lower)
+            if f is not None:
+                for mth, lab in [(1, "1-30"), (2, "31-60"), (3, "61-90")]:
+                    row[f"hss_d{lab}"] = f[f"hss_m{mth}"]
+                    row[f"sst_d{lab}"] = round(float(f[f"sst_m{mth}"]), 2)
+                row["forecast_criterion"] = round(thr_fc - r.forecast_lower, 3)
+        for k in ["hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"]:
+            v = row.get(k)
+            if v is not None:
+                row[k.replace("hss", "risk_name")] = RISK_NAMES[v]
+                row[k.replace("hss", "risk_name_th")] = RISK_NAMES_TH[v]
+                row[k.replace("hss", "risk_color")] = RISK_COLORS[v]
+        out.append(row)
+    return out
+
+
 # ----------------------------------------------------------------------
 # 3. Writers
 # ----------------------------------------------------------------------
@@ -469,7 +545,8 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
         ts = sst[i0:i + 1, iy, ix]                          # CRW SST (forecast input)
         tsp = sstp[:, iy, ix]                               # SST' (buoy-corrected) for the current HSS
         h_st = hss30(tsp[-30:, None], np.array([threshold_crw]))[0]
-        rows.append(dict(station=r.station, lat=r.lat, lon=r.lon, date=f"{day:%Y-%m-%d}",
+        rows.append(dict(station=r.station, name_th=getattr(r, "name_th", "") if isinstance(getattr(r, "name_th", ""), str) else "",
+                         lat=r.lat, lon=r.lon, date=f"{day:%Y-%m-%d}",
                          region=getattr(r, "region", ""),
                          sst=round(float(ts[-1]), 2) if not np.isnan(ts[-1]) else None,
                          sst_5d=round(float(np.nanmean(tsp[-5:])), 2), sst_buoy_adj=round(float(dsst[-1, iy, ix]), 3),
@@ -500,7 +577,10 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
                         "daily_sst_forecast": np.round(f["path"], 2).tolist(),
                         "recent_dates": [d.strftime("%Y-%m-%d") for d in dts[-60:]],
                         "recent_sst_crw": [None if np.isnan(v) else round(float(v), 2) for v in ts[-60:]]})
-    return dict(day=day, lat=lat, lon=lon, layers=layers, rows=rows, fc_rows=fc_rows, fc_json=fc_json, bstat=bstat)
+    valid = ~(np.all(np.isnan(win), axis=0) | np.isnan(mmm))
+    buoys = buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL, BI, ST, CO_ALL)
+    return dict(day=day, lat=lat, lon=lon, layers=layers, rows=rows, fc_rows=fc_rows, fc_json=fc_json, bstat=bstat,
+                buoys=buoys)
 
 
 def main(day=None):
@@ -553,6 +633,13 @@ def main(day=None):
     json.dump(clean(fc_json), open(os.path.join(od, f"station_forecast_{tag}.json"), "w", encoding="utf-8"), ensure_ascii=False)
     if bstat:
         pd.DataFrame(bstat).to_csv(os.path.join(od, f"buoy_status_{tag}.csv"), index=False, encoding="utf-8-sig")
+    if R["buoys"]:                                        # buoy stations: level 0-6 now + forecast, and SVG gauges
+        pd.DataFrame(R["buoys"]).to_csv(os.path.join(od, f"buoy_stations_{tag}.csv"), index=False, encoding="utf-8-sig")
+        json.dump(clean(R["buoys"]), open(os.path.join(od, f"buoy_stations_{tag}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        from gauge_svg import gauge_svg
+        os.makedirs(os.path.join(od, "gauge"), exist_ok=True)
+        for b in R["buoys"]:
+            open(os.path.join(od, "gauge", f"{b['buoy_id']}.svg"), "w", encoding="utf-8").write(gauge_svg(clean(b)))
     legends(od)
     json.dump({"latest_date": f"{day:%Y-%m-%d}", "folder": tag,
                "files": sorted(os.path.relpath(p, OUT).replace("\\", "/") for p in glob.glob(os.path.join(od, "**", "*.*"), recursive=True))},
