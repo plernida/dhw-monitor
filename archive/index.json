@@ -37,10 +37,11 @@
   "2026-12-19",
   "2026-12-20",
   "2026-12-21",
-  "2026-12-22"
+  "2026-12-22",
+  "2026-12-23"
  ],
  "first_date": "2026-12-09",
- "latest_date": "2026-12-22",
+ "latest_date": "2026-12-23",
  "layers": {
   "risk": {
    "variable": "RISK_LEVEL",
@@ -124,11 +125,14 @@
   "daily": "https://plernida.github.io/dhw-monitor/archive/stations/daily/station_daily_{YYYYMMDD}.json",
   "forecast": "https://plernida.github.io/dhw-monitor/archive/stations/forecast/station_forecast_{YYYYMMDD}.json",
   "timeseries": "https://plernida.github.io/dhw-monitor/archive/stations/station_timeseries.csv",
+  "buoy": "https://plernida.github.io/dhw-monitor/archive/stations/buoy/buoy_stations_{YYYYMMDD}.json",
+  "buoy_timeseries": "https://plernida.github.io/dhw-monitor/archive/stations/buoy_timeseries.csv",
+  "gauge": "https://plernida.github.io/dhw-monitor/archive/gauge/{YYYYMMDD}/{ID}.svg",
   "geojson": "https://plernida.github.io/dhw-monitor/archive/stations/stations.geojson"
  },
  "legends": {
   "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
   "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
  },
- "updated_utc": "2026-12-24T13:31:47Z"
+ "updated_utc": "2026-12-25T00:00:51Z"
 }

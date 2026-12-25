@@ -13,6 +13,10 @@
   #bar h1{font-size:15px;margin:0 12px 0 0}
   select,input,button{font:inherit;padding:3px 6px}
   #map{position:absolute;top:50px;bottom:0;left:0;right:0}
+  #panel{position:absolute;top:60px;right:10px;z-index:1000;width:min(620px,60vw);max-height:calc(100% - 80px);overflow:auto;
+         background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:8px;display:none}
+  #panel img{width:100%;display:block;margin-bottom:6px}
+  #panel .x{float:right;cursor:pointer;border:0;background:none;font-size:18px}
   .legend{background:#fff;padding:8px 10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:12px;line-height:18px}
   .legend i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-2px;border:1px solid #888}
   #note{font-size:12px;color:#5b6475}
@@ -24,23 +28,25 @@
   <label>วันที่ <select id="date"></select></label>
   <label>ชั้นข้อมูล
     <select id="layer">
-      <option value="risk">ระดับความเสี่ยงฟอกขาว (HSS 0–6, โครงการ)</option>
+      <option value="risk">BAA โครงการ: ระดับความเสี่ยงฟอกขาว 0–6 (HSS)</option>
       <option value="baa">NOAA Bleaching Alert Area</option>
       <option value="sst_adj">SST′ ปรับด้วยทุ่น (°C)</option>
       <option value="sst">SST NOAA CRW (°C)</option>
       <option value="dhw">DHW (°C-weeks)</option>
       <option value="hotspot">HotSpot (°C)</option>
     </select></label>
-  <label><input type="checkbox" id="st" checked> สถานี</label>
+  <label><input type="checkbox" id="st" checked> สถานี Data Logger</label>
+  <label><input type="checkbox" id="by" checked> ทุ่น</label>
   <span id="note"></span>
 </div>
 <div id="map"></div>
+<div id="panel"><button class="x" onclick="this.parentNode.style.display='none'">×</button><div id="pbody"></div></div>
 <script>
 const BASE = "archive/";
 const map = L.map("map").setView([10, 100], 6);
 L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
   {attribution: "© OpenStreetMap © CARTO | SST: NOAA Coral Reef Watch", maxZoom: 12}).addTo(map);
-let idx, overlay, stations = L.layerGroup().addTo(map), legend, tiffCache = {};
+let idx, overlay, stations = L.layerGroup().addTo(map), buoys = L.layerGroup().addTo(map), legend, tiffCache = {};
 const ymd = d => d.replaceAll("-", "");
 const fill = (t, d) => t.replace("{YYYYMMDD}", ymd(d));
 const LEG = {
@@ -57,8 +63,8 @@ async function init() {
   const sel = document.getElementById("date");
   idx.dates.slice().reverse().forEach(d => sel.add(new Option(d, d)));
   map.fitBounds(idx.leaflet_bounds);
-  document.getElementById("note").textContent = `คลัง ${idx.dates.length} วัน (${idx.first_date} – ${idx.latest_date}) · คลิกแผนที่เพื่อดูค่า`;
-  ["date", "layer", "st"].forEach(id => document.getElementById(id).onchange = draw);
+  document.getElementById("note").textContent = `คลัง ${idx.dates.length} วัน (${idx.first_date} – ${idx.latest_date}) · คลิกแผนที่เพื่อดูค่า · คลิกสถานี/ทุ่น (◆) เพื่อดูมาตรวัด`;
+  ["date", "layer", "st", "by"].forEach(id => document.getElementById(id).onchange = draw);
   map.on("click", probe);
   draw();
 }
@@ -75,11 +81,32 @@ async function draw() {
       const rows = await getJSON(abs(fill(idx.stations.daily, d)));
       rows.forEach(r => L.circleMarker([r.lat, r.lon], {radius: 6, weight: 1.5, color: "#1d2433",
           fillColor: r.risk_color || "#ccc", fillOpacity: 1})
-        .bindPopup(`<b>${r.station}</b><br>SST ${r.sst ?? "-"} °C (5 วัน ${r.sst_5d ?? "-"})<br>` +
+        .on("click", ev => { L.DomEvent.stopPropagation(ev); showGauge(r.station, d); })
+        .bindPopup(`<b>${r.station} ${r.name_th || ""}</b><br>SST ${r.sst ?? "-"} °C (5 วัน ${r.sst_5d ?? "-"})<br>` +
                    `เกณฑ์ ${r.threshold} °C<br>HSS ${r.hss ?? "-"} · ${r.risk_name_th ?? ""}<br>DHW ${r.dhw} · BAA ${r.baa_name ?? "-"}`)
         .addTo(stations));
     } catch (e) { console.log(e); }
   }
+  buoys.clearLayers();
+  if (document.getElementById("by").checked && idx.stations.buoy) {
+    try {
+      const rows = await getJSON(abs(fill(idx.stations.buoy, d)));
+      rows.forEach(r => {
+        const waiting = !r.buoy_used;
+        const icon = L.divIcon({className: "", iconSize: [18, 18], iconAnchor: [9, 9],
+          html: `<div style="width:14px;height:14px;transform:rotate(45deg);background:${r.risk_color || "#ccc"};
+                 border:2px ${waiting ? "dashed" : "solid"} #1d2433"></div>`});
+        L.marker([r.lat, r.lon], {icon}).on("click", () => showGauge(r.buoy_id, d))
+          .bindTooltip(`${r.buoy_id} ${r.site_name} · ระดับ ${r.hss ?? "-"}${waiting ? " (รอข้อมูลทุ่น)" : ""}`).addTo(buoys);
+      });
+    } catch (e) { console.log(e); }
+  }
+}
+
+function showGauge(id, d) {               // SVG gauges written by daily_archive.py (report Fig 18 style)
+  const u = abs(fill(idx.stations.gauge, d).replace("{ID}", id));
+  document.getElementById("pbody").innerHTML = `<img src="${u}" alt="${id}">`;
+  document.getElementById("panel").style.display = "block";
 }
 
 async function drawLegend(lay) {

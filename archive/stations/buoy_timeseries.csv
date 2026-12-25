@@ -1,0 +1,11 @@
+﻿date,buoy_id,site_name,area,source,buoy_days_30,temp_today,temp_5d,threshold,hss,hss_d1-30,hss_d31-60,hss_d61-90
+2026-12-23,BUOY-1,สีชัง 1,เกาะสีชัง,CRW (waiting for buoy data),0,29.41,29.94,31.18,0,0,0,0
+2026-12-23,BUOY-10,มัน 4,เกาะมัน,CRW (waiting for buoy data),0,29.81,30.21,31.12,0,0,0,0
+2026-12-23,BUOY-2,สีชัง 2,เกาะสีชัง,CRW (waiting for buoy data),0,29.54,29.98,31.2,0,0,0,0
+2026-12-23,BUOY-3,ล้าน 1,เกาะล้าน,CRW (waiting for buoy data),0,29.78,30.08,31.31,0,0,0,0
+2026-12-23,BUOY-4,ล้าน 2,เกาะล้าน,CRW (waiting for buoy data),0,29.78,30.08,31.31,0,0,0,0
+2026-12-23,BUOY-5,แสมสาร 1,แสมสาร,CRW (waiting for buoy data),0,29.95,30.2,31.32,0,0,0,0
+2026-12-23,BUOY-6,แสมสาร 2,แสมสาร,CRW (waiting for buoy data),0,29.99,30.21,31.31,0,0,0,0
+2026-12-23,BUOY-7,มัน 1,เกาะมัน,CRW (waiting for buoy data),0,29.8,30.21,31.12,0,0,0,0
+2026-12-23,BUOY-8,มัน 2,เกาะมัน,CRW (waiting for buoy data),0,29.8,30.21,31.12,0,0,0,0
+2026-12-23,BUOY-9,มัน 3,เกาะมัน,CRW (waiting for buoy data),0,29.84,30.22,31.12,0,0,0,0
