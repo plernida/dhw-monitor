@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="Sarabun, 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif">
 <rect width="900" height="380" fill="#fff"/>
 <text x="16" y="30" font-size="21" font-weight="700" fill="#1d2433">BUOY-6  แสมสาร 2  แสมสาร</text>
-<text x="16" y="54" font-size="13" fill="#5b6475">วันที่ 2026-12-12 · แหล่งข้อมูล: NOAA CRW (รอข้อมูลทุ่น) · ข้อมูลทุ่น 0/30 วัน · เกณฑ์ฟอกขาว 31.31 °C · อุณหภูมิเฉลี่ย 5 วัน 30.15 °C</text>
+<text x="16" y="54" font-size="13" fill="#5b6475">วันที่ 2026-12-12 (ดาวเทียมถึง 2026-12-12) · แหล่งข้อมูล: NOAA CRW (รอข้อมูลทุ่น) · ข้อมูลทุ่น 0/30 วัน · เกณฑ์ฟอกขาว 31.31 °C · อุณหภูมิเฉลี่ย 5 วัน 30.15 °C</text>
 <text x="117.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ปัจจุบัน</text>
 <path d="M29.0,186.0 A88,88 0 0 1 37.7,147.8 L70.1,163.4 A52,52 0 0 0 65.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
 <path d="M37.7,147.8 A88,88 0 0 1 62.1,117.2 L84.6,145.3 A52,52 0 0 0 70.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
@@ -15,6 +15,13 @@
 <text x="117.0" y="232" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2433">0</text>
 <rect x="16" y="244" width="202" height="32" fill="#C8FAFA"/>
 <text x="117.0" y="266" text-anchor="middle" font-size="13" fill="#000">No Stress : ไม่มีภาวะความร้อน</text>
+<rect x="41" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<rect x="67" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<rect x="93" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<rect x="119" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<rect x="145" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<rect x="171" y="282" width="22" height="14" rx="3" fill="#d9dde3" stroke="#8a94a6" stroke-width="1"/>
+<text x="117" y="312" text-anchor="middle" font-size="12" fill="#5b6475">6 ช่วง × 5 วัน · แดง = เกินเกณฑ์</text>
 <text x="339.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ในอีก 30 วัน</text>
 <path d="M251.0,186.0 A88,88 0 0 1 259.7,147.8 L292.1,163.4 A52,52 0 0 0 287.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
 <path d="M259.7,147.8 A88,88 0 0 1 284.1,117.2 L306.6,145.3 A52,52 0 0 0 292.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>

@@ -120,6 +120,13 @@
    "cog": "https://plernida.github.io/dhw-monitor/archive/cog/threshold/threshold_{YYYYMMDD}.tif",
    "png": null
   },
+  "hsa": {
+   "variable": "HSA",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/hsa/hsa_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/hsa/hsa_{YYYYMMDD}.png"
+  },
   "ssta": {
    "variable": "SSTA",
    "dtype": "float32",
@@ -182,6 +189,9 @@
   "forecast": "https://plernida.github.io/dhw-monitor/archive/stations/forecast/station_forecast_{YYYYMMDD}.json",
   "timeseries": "https://plernida.github.io/dhw-monitor/archive/stations/station_timeseries.csv",
   "buoy": "https://plernida.github.io/dhw-monitor/archive/stations/buoy/buoy_stations_{YYYYMMDD}.json",
+  "buoy_csv": "https://plernida.github.io/dhw-monitor/archive/stations/buoy/buoy_stations_{YYYYMMDD}.csv",
+  "daily_csv": "https://plernida.github.io/dhw-monitor/archive/stations/daily/station_daily_{YYYYMMDD}.csv",
+  "forecast_csv": "https://plernida.github.io/dhw-monitor/archive/stations/forecast/station_forecast_{YYYYMMDD}.csv",
   "buoy_timeseries": "https://plernida.github.io/dhw-monitor/archive/stations/buoy_timeseries.csv",
   "gauge": "https://plernida.github.io/dhw-monitor/archive/gauge/{YYYYMMDD}/{ID}.svg",
   "geojson": "https://plernida.github.io/dhw-monitor/archive/stations/stations.geojson"
@@ -190,5 +200,5 @@
   "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
   "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
  },
- "updated_utc": "2026-12-25T00:44:50Z"
+ "updated_utc": "2026-12-25T02:32:22Z"
 }

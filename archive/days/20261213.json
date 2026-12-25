@@ -18,6 +18,8 @@
   "cog_sst_delta": "cog/sst_delta/sst_delta_20261213.tif",
   "cog_mmm_adj": "cog/mmm_adj/mmm_adj_20261213.tif",
   "cog_threshold": "cog/threshold/threshold_20261213.tif",
+  "cog_hsa": "cog/hsa/hsa_20261213.tif",
+  "png_hsa": "png/hsa/hsa_20261213.png",
   "cog_ssta": "cog/ssta/ssta_20261213.tif",
   "png_ssta": "png/ssta/ssta_20261213.png",
   "cog_ssta_adj": "cog/ssta_adj/ssta_adj_20261213.tif",
@@ -35,8 +37,11 @@
   "cog_ssta_pred_m3": "cog/ssta_pred_m3/ssta_pred_m3_20261213.tif",
   "png_ssta_pred_m3": "png/ssta_pred_m3/ssta_pred_m3_20261213.png",
   "stations_daily": "stations/daily/station_daily_20261213.json",
+  "stations_daily_csv": "stations/daily/station_daily_20261213.csv",
   "stations_forecast": "stations/forecast/station_forecast_20261213.json",
+  "stations_forecast_csv": "stations/forecast/station_forecast_20261213.csv",
   "stations_buoy": "stations/buoy/buoy_stations_20261213.json",
+  "stations_buoy_csv": "stations/buoy/buoy_stations_20261213.csv",
   "gauges": "gauge/20261213/{ID}.svg"
  },
  "buoys": []

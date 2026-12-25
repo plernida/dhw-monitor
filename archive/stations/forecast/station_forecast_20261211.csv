@@ -1,0 +1,16 @@
+﻿station,region,issue_date,A30,A7,S60,threshold_logger,criterion,sst_d1-30,hss_d1-30,risk_d1-30,hss_nolower_d1-30,sst_d31-60,hss_d31-60,risk_d31-60,hss_nolower_d31-60,sst_d61-90,hss_d61-90,risk_d61-90,hss_nolower_d61-90
+EGTDL1,east,2026-12-11,1.347,1.614,0.074,31.799,31.299,29.99,0,No Stress,0,29.65,0,No Stress,0,30.02,0,No Stress,0
+EGTDL2,east,2026-12-11,1.398,1.719,0.152,32.09,31.59,29.52,0,No Stress,0,29.68,0,No Stress,0,30.39,0,No Stress,0
+EGTDL3,east,2026-12-11,1.279,1.719,0.138,32.437,31.937,29.38,0,No Stress,0,29.72,0,No Stress,0,30.72,0,No Stress,0
+EGTDL4,east,2026-12-11,1.231,1.569,0.117,32.004,31.504,29.49,0,No Stress,0,29.54,0,No Stress,0,30.26,0,No Stress,0
+EGTDL5,east,2026-12-11,1.321,1.746,0.175,31.793,31.293,28.97,0,No Stress,0,29.19,0,No Stress,0,30.12,0,No Stress,0
+EGTDL6,east,2026-12-11,1.321,1.746,0.171,31.903,31.403,28.78,0,No Stress,0,28.83,0,No Stress,0,29.93,0,No Stress,0
+EGTDL7,east,2026-12-11,1.271,1.648,0.115,31.935,31.435,29.49,0,No Stress,0,29.47,0,No Stress,0,30.23,0,No Stress,0
+EGTDL8,east,2026-12-11,1.26,1.625,0.119,32.1,31.6,29.46,0,No Stress,0,29.23,0,No Stress,0,29.87,0,No Stress,0
+EGTDL9,east,2026-12-11,1.293,1.685,0.299,32.262,31.762,28.72,0,No Stress,0,29.19,0,No Stress,0,30.59,0,No Stress,0
+EGTDL10,east,2026-12-11,1.329,1.772,0.198,32.117,31.617,28.88,0,No Stress,0,29.03,0,No Stress,0,30.56,0,No Stress,0
+EGTDL11,east,2026-12-11,1.391,1.82,0.442,31.789,31.289,28.64,0,No Stress,0,28.49,0,No Stress,0,29.35,0,No Stress,0
+EGTDL12,east,2026-12-11,1.384,1.761,0.418,31.875,31.375,28.95,0,No Stress,0,28.87,0,No Stress,0,29.35,0,No Stress,0
+EGTDL13,east,2026-12-11,1.379,1.707,0.392,31.789,31.289,29.08,0,No Stress,0,28.86,0,No Stress,0,29.3,0,No Stress,0
+EGTDL14,east,2026-12-11,1.32,1.615,0.365,31.745,31.245,29.11,0,No Stress,0,29.03,0,No Stress,0,29.64,0,No Stress,0
+EGTDL15,east,2026-12-11,1.263,1.587,0.323,32.095,31.595,28.95,0,No Stress,0,29.0,0,No Stress,0,29.67,0,No Stress,0
