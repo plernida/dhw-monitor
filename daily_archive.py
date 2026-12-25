@@ -68,6 +68,7 @@ LAYERS = {
     "sst_delta": ("SST_ADJ", "float32", -999.0, None),
     "mmm_adj":   ("MMM_ADJ", "float32", -999.0, None),
     "threshold": ("THRESHOLD", "float32", -999.0, None),
+    "hsa":       ("HSA", "float32", -999.0, "hsa"),          # project 30-day heat accumulation (degC-weeks)
     "ssta":      ("SSTA", "float32", -999.0, "ssta"),        # CRW SST anomaly (vs NOAA daily climatology 1985-2012)
     "ssta_adj":  ("SSTA_ADJ", "float32", -999.0, "ssta"),    # buoy-reanalysed SST anomaly (= ssta without buoys)
     "sst_pred_m1": ("SST_PRED_M1", "float32", -999.0, "sst"),    # predicted mean SST, days 1-30 (CRW, test)
@@ -218,7 +219,7 @@ def update_timeseries(rows_by_day, name="station_timeseries.csv", key="station",
     if new.empty:
         return
     cols = cols or ["date", "station", "region", "lat", "lon", "sst", "sst_5d", "sst_buoy_adj", "hotspot", "dhw", "baa",
-                    "threshold", "hss", "risk_level"]
+                    "threshold", "hss", "hss_blocks", "hsa", "risk_level"]
     new = new[[c for c in cols if c in new.columns]]
     if os.path.exists(p):
         old = pd.read_csv(p, encoding="utf-8-sig")
@@ -260,6 +261,10 @@ def update_index(lat, lon):
                "gauge_latest": url("gauge/latest/{ID}.svg")},
               open(os.path.join(ARCHIVE, "latest.json"), "w"), indent=1)
     lg = os.path.join(ARCHIVE, "gauge", "latest")                 # stable URLs: gauge/latest/<ID>.svg
+    for ext in ("json", "csv"):                                  # stable URL: newest buoy table
+        src = os.path.join(ARCHIVE, "stations", "buoy", f"buoy_stations_{days[-1]}.{ext}")
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(ARCHIVE, "stations", "buoy", f"buoy_latest.{ext}"))
     if os.path.isdir(os.path.join(ARCHIVE, "gauge", days[-1])):
         shutil.rmtree(lg, ignore_errors=True)
         shutil.copytree(os.path.join(ARCHIVE, "gauge", days[-1]), lg)
@@ -303,7 +308,8 @@ def main():
     update_timeseries(done)
     update_timeseries(done_b, "buoy_timeseries.csv", "buoy_id",
                       ["date", "buoy_id", "site_name", "area", "province", "source", "buoy_days_30", "temp_today", "temp_5d",
-                       "threshold", "hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"])
+                       "threshold", "hss", "hss_blocks", "hsa", "latest_date", "latest_hss", "latest_hsa",
+                       "hss_d1-30", "hss_d31-60", "hss_d61-90"])
     for f in ("legend_project_risk.json", "legend_noaa_baa.json"):
         os.makedirs(os.path.join(ARCHIVE, "legends"), exist_ok=True)
         shutil.copy(os.path.join(W.STATIC, f), os.path.join(ARCHIVE, "legends", f))
