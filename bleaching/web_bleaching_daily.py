@@ -277,6 +277,34 @@ def hss30(sst30, thr, block=5, min_days=3):
     return s
 
 
+def blocks30(sst30, thr, block=5, min_days=3):
+    """The six 5-day blocks of the last 30 days (oldest first): block mean - threshold, NaN when < min_days.
+    Returns (excess (6, ...), score string per cell is built by the callers)."""
+    x = sst30[-30:].reshape((6, block) + sst30.shape[1:])
+    good = np.sum(~np.isnan(x), axis=1) >= min_days
+    with np.errstate(all="ignore"):
+        m = np.nanmean(x, axis=1)
+    return np.where(good, m - thr, np.nan)
+
+
+def hsa30(sst30, thr, block=5, min_days=3):
+    """Project 30-day heat accumulation (degC-weeks): for each of the six 5-day blocks, the part of the block mean
+    above the threshold (0 when not above), times 5 days, summed over the 6 blocks and divided by 7.
+    Same blocks as hss30; HSS counts the blocks above the threshold, HSA adds up how far above they are."""
+    ex = blocks30(sst30, thr, block, min_days)
+    with np.errstate(all="ignore"):
+        s = np.nansum(np.where(ex > 0, ex, 0.0), axis=0) * block / 7.0
+    s = np.asarray(s, "float32")
+    s[np.all(np.isnan(ex), axis=0)] = np.nan
+    return s
+
+
+def block_flags(sst30, thr):
+    """'011001' = score of each 5-day block, oldest first ('-' = not enough data). For one station series."""
+    ex = blocks30(np.asarray(sst30, float)[:, None], np.array([thr]))[:, 0]
+    return "".join("-" if np.isnan(e) else ("1" if e > 0 else "0") for e in ex)
+
+
 def map_delta(lat, lon):
     """delta (deg C) for every map cell: THRESHOLD_ADD, or the delta of the nearest active buoy area
     in static/threshold_areas.csv when the cell is within that area's radius_km."""
@@ -444,6 +472,26 @@ def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL
                    temp_5d=round(float(np.nanmean(t30.values[-5:])), 2), mmm_cell=round(float(mmm[iy, ix]), 2),
                    mmm_bias=round(m_j, 3), delta=delta, threshold=round(theta, 3),
                    hss=None if np.isnan(h) else int(h))
+        hsa = hsa30(t30.values[:, None], np.array([theta]))[0]
+        row.update(hss_blocks=block_flags(t30.values, theta), hsa=None if np.isnan(hsa) else round(float(hsa), 2))
+        # latest day of the buoy itself: buoy data can be newer than CRW (CRW lags ~2 days). The 30 days end on the
+        # newest buoy day; days without buoy data use SST' (available up to the CRW day only).
+        latest = dict(latest_date=row["date"], latest_hss=row["hss"], latest_hsa=row["hsa"],
+                      latest_blocks=row["hss_blocks"], latest_temp=row["temp_today"], latest_days_ahead=0)
+        if D is not None and used:
+            ob = D[D.buoy_id == s.buoy_id].dropna(subset=[BUOY_TEMP_COLUMN]).set_index("date")[BUOY_TEMP_COLUMN]
+            if len(ob) and ob.index.max() > dates[i]:
+                dl = ob.index.max()
+                span2 = pd.date_range(dl - pd.Timedelta(days=29), dl)
+                t2 = ob.reindex(span2)
+                t2 = t2.where(t2.notna(), series.reindex(span2)).values
+                h2 = hss30(t2[:, None], np.array([theta]))[0]
+                a2 = hsa30(t2[:, None], np.array([theta]))[0]
+                latest = dict(latest_date=f"{dl:%Y-%m-%d}", latest_hss=None if np.isnan(h2) else int(h2),
+                              latest_hsa=None if np.isnan(a2) else round(float(a2), 2),
+                              latest_blocks=block_flags(t2, theta), latest_temp=round(float(ob[dl]), 2),
+                              latest_days_ahead=int((dl - dates[i]).days))
+        row.update(latest)
         # forecast with the nearest Data Logger's climatology and bias
         lg = getattr(s, "nearest_logger", None)
         if not (isinstance(lg, str) and lg in ST.station.values):
@@ -461,7 +509,7 @@ def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL
                     row[f"hss_d{lab}"] = f[f"hss_m{mth}"]
                     row[f"sst_d{lab}"] = round(float(f[f"sst_m{mth}"]), 2)
                 row["forecast_criterion"] = round(thr_fc - r.forecast_lower, 3)
-        for k in ["hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"]:
+        for k in ["hss", "latest_hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"]:
             v = row.get(k)
             if v is not None:
                 row[k.replace("hss", "risk_name")] = RISK_NAMES[v]
@@ -507,7 +555,7 @@ def write_png(path, arr, kind):
             rgba[arr == k] = to_rgba(c)
     else:
         rng = {"sst": (26, 33, "turbo"), "dhw": (0, 16, "YlOrRd"), "hotspot": (0, 3, "YlOrRd"),
-               "ssta": (-3, 3, "RdBu_r")}[kind]
+               "ssta": (-3, 3, "RdBu_r"), "hsa": (0, 4, "YlOrRd")}[kind]
         cm = plt.get_cmap(rng[2])
         rgba = cm(np.clip((arr - rng[0]) / (rng[1] - rng[0]), 0, 1))
         rgba[np.isnan(arr)] = 0
@@ -570,6 +618,7 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
     winp = sstp[-30:]
     thr = mmm + dmmm + map_delta(lat, lon)               # bleaching threshold of every map cell = MMM' + delta
     h = hss30(winp, thr)
+    hsa = hsa30(winp, thr)
     rk = risk_level(h)
     with np.errstate(all="ignore"):
         sst5 = np.nanmean(winp[-5:], axis=0)
@@ -587,6 +636,7 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
               "BAA": (b, "level", "NOAA Bleaching Alert Area 0-7 (-1 no data)"),
               "THRESHOLD": (thr, "degC", f"Project bleaching threshold MMM + delta (default {THRESHOLD_ADD}, threshold_areas.csv)"),
               "HSS": (h, "count", "Project 30-day Heat Stress Score 0-6"),
+              "HSA": (hsa, "degC-weeks", "Project 30-day heat accumulation: sum of (5-day mean - threshold) > 0 x 5 / 7"),
               "RISK_LEVEL": (rk, "level", "Project Bleaching Risk Level 0-6 (-1 no data)")}
     # SST anomaly (CRW and buoy-reanalysed) and gridded SST prediction from CRW
     cm = read_clim_month(lat, lon)
@@ -624,6 +674,7 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
         ts = sst[i0:i + 1, iy, ix]                          # CRW SST (forecast input)
         tsp = sstp[:, iy, ix]                               # SST' (buoy-corrected) for the current HSS
         h_st = hss30(tsp[-30:, None], np.array([threshold_crw]))[0]
+        hsa_st = hsa30(tsp[-30:, None], np.array([threshold_crw]))[0]
         rows.append(dict(station=r.station, name_th=getattr(r, "name_th", "") if isinstance(getattr(r, "name_th", ""), str) else "",
                          lat=r.lat, lon=r.lon, date=f"{day:%Y-%m-%d}",
                          region=getattr(r, "region", ""),
@@ -633,6 +684,8 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
                          dhw=round(float(dh[iy, ix]), 2), baa=int(b[iy, ix]), baa_name=BAA_NAMES[b[iy, ix]] if b[iy, ix] >= 0 else None,
                          mmm_station=r.mmm_ctms, delta=r.delta, threshold=round(threshold_crw, 3),
                          hss=None if np.isnan(h_st) else int(h_st),
+                         hss_blocks=block_flags(tsp[-30:], threshold_crw),
+                         hsa=None if np.isnan(hsa_st) else round(float(hsa_st), 2),
                          risk_level=None if np.isnan(h_st) else int(h_st),
                          risk_name=None if np.isnan(h_st) else RISK_NAMES[int(h_st)],
                          risk_name_th=None if np.isnan(h_st) else RISK_NAMES_TH[int(h_st)],

@@ -69,16 +69,29 @@ def gauge_svg(row, title=None):
     else:
         lab = {"buoy": "ทุ่น", "buoy + CRW reanalysis": "ทุ่น + CRW reanalysis",
                "CRW reanalysed by nearby buoy": "CRW ปรับด้วยทุ่นข้างเคียง"}.get(src, "NOAA CRW (รอข้อมูลทุ่น)")
-        sub = (f'วันที่ {row.get("date", "")} · แหล่งข้อมูล: {lab} · ข้อมูลทุ่น {row.get("buoy_days_30", 0)}/30 วัน'
+        dd = row.get("latest_date") if row.get("latest_days_ahead") else row.get("date", "")
+        sub = (f'วันที่ {dd} (ดาวเทียมถึง {row.get("date", "")}) · แหล่งข้อมูล: {lab} · ข้อมูลทุ่น {row.get("buoy_days_30", 0)}/30 วัน'
                f' · เกณฑ์ฟอกขาว {row.get("threshold", "–")} °C · อุณหภูมิเฉลี่ย 5 วัน {row.get("temp_5d", "–")} °C')
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{FONT}">',
          f'<rect width="{W}" height="{H}" fill="#fff"/>',
          f'<text x="16" y="30" font-size="21" font-weight="700" fill="{INK}">{escape(title)}</text>',
          f'<text x="16" y="54" font-size="13" fill="{MUTED}">{escape(sub)}</text>']
-    for k, (lab, key) in enumerate([("ปัจจุบัน", "hss"), ("ในอีก 30 วัน", "hss_d1-30"),
+    now_key, now_lab = "hss", "ปัจจุบัน"
+    if row.get("latest_hss") is not None and row.get("latest_days_ahead"):
+        d = str(row.get("latest_date", ""))
+        now_key, now_lab = "latest_hss", f"ปัจจุบัน ({d[8:10]}/{d[5:7]})"
+    for k, (lab, key) in enumerate([(now_lab, now_key), ("ในอีก 30 วัน", "hss_d1-30"),
                                     ("ในอีก 60 วัน", "hss_d31-60"), ("ในอีก 90 วัน", "hss_d61-90")]):
         v = row.get(key)
         s.append(one_gauge(12 + k * 222, 66, lab, None if v is None else int(v), None if k == 0 else "พยากรณ์ (ทดสอบ)"))
+        if k == 0:                                  # the six 5-day blocks behind the score (oldest -> newest)
+            bl = str(row.get("latest_blocks" if key == "latest_hss" else "hss_blocks") or "")
+            if len(bl) == 6:
+                x0 = 12 + 105 - 3 * 26 + 2
+                for j, ch in enumerate(bl):
+                    col = {"1": "#F00000", "0": "#d9dde3"}.get(ch, "#ffffff")
+                    s.append(f'<rect x="{x0 + j * 26}" y="{66 + 120 + 96}" width="22" height="14" rx="3" fill="{col}" stroke="#8a94a6" stroke-width="1"/>')
+                s.append(f'<text x="{12 + 105}" y="{66 + 120 + 126}" text-anchor="middle" font-size="12" fill="{MUTED}">6 ช่วง × 5 วัน · แดง = เกินเกณฑ์</text>')
     s.append(legend(16, H - 52, W - 32))
     s.append("</svg>")
     return "\n".join(s)
