@@ -18,8 +18,26 @@
   "cog_sst_delta": "cog/sst_delta/sst_delta_20261215.tif",
   "cog_mmm_adj": "cog/mmm_adj/mmm_adj_20261215.tif",
   "cog_threshold": "cog/threshold/threshold_20261215.tif",
+  "cog_ssta": "cog/ssta/ssta_20261215.tif",
+  "png_ssta": "png/ssta/ssta_20261215.png",
+  "cog_ssta_adj": "cog/ssta_adj/ssta_adj_20261215.tif",
+  "png_ssta_adj": "png/ssta_adj/ssta_adj_20261215.png",
+  "cog_sst_pred_m1": "cog/sst_pred_m1/sst_pred_m1_20261215.tif",
+  "png_sst_pred_m1": "png/sst_pred_m1/sst_pred_m1_20261215.png",
+  "cog_sst_pred_m2": "cog/sst_pred_m2/sst_pred_m2_20261215.tif",
+  "png_sst_pred_m2": "png/sst_pred_m2/sst_pred_m2_20261215.png",
+  "cog_sst_pred_m3": "cog/sst_pred_m3/sst_pred_m3_20261215.tif",
+  "png_sst_pred_m3": "png/sst_pred_m3/sst_pred_m3_20261215.png",
+  "cog_ssta_pred_m1": "cog/ssta_pred_m1/ssta_pred_m1_20261215.tif",
+  "png_ssta_pred_m1": "png/ssta_pred_m1/ssta_pred_m1_20261215.png",
+  "cog_ssta_pred_m2": "cog/ssta_pred_m2/ssta_pred_m2_20261215.tif",
+  "png_ssta_pred_m2": "png/ssta_pred_m2/ssta_pred_m2_20261215.png",
+  "cog_ssta_pred_m3": "cog/ssta_pred_m3/ssta_pred_m3_20261215.tif",
+  "png_ssta_pred_m3": "png/ssta_pred_m3/ssta_pred_m3_20261215.png",
   "stations_daily": "stations/daily/station_daily_20261215.json",
-  "stations_forecast": "stations/forecast/station_forecast_20261215.json"
+  "stations_forecast": "stations/forecast/station_forecast_20261215.json",
+  "stations_buoy": "stations/buoy/buoy_stations_20261215.json",
+  "gauges": "gauge/20261215/{ID}.svg"
  },
  "buoys": []
 }

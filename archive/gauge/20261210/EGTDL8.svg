@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="Sarabun, 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif">
+<rect width="900" height="380" fill="#fff"/>
+<text x="16" y="30" font-size="21" font-weight="700" fill="#1d2433">EGTDL8  อ่าวปะการัง เกาะเสม็ด</text>
+<text x="16" y="54" font-size="13" fill="#5b6475">วันที่ 2026-12-10 · สถานี Data Logger (NOAA CRW) · เกณฑ์ฟอกขาว 31.378 °C · SST เฉลี่ย 5 วัน 30.15 °C</text>
+<text x="117.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ปัจจุบัน</text>
+<path d="M29.0,186.0 A88,88 0 0 1 37.7,147.8 L70.1,163.4 A52,52 0 0 0 65.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
+<path d="M37.7,147.8 A88,88 0 0 1 62.1,117.2 L84.6,145.3 A52,52 0 0 0 70.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
+<path d="M62.1,117.2 A88,88 0 0 1 97.4,100.2 L105.4,135.3 A52,52 0 0 0 84.6,145.3 Z" fill="#FAAA0A" stroke="#fff" stroke-width="3"/>
+<path d="M97.4,100.2 A88,88 0 0 1 136.6,100.2 L128.6,135.3 A52,52 0 0 0 105.4,135.3 Z" fill="#F00000" stroke="#fff" stroke-width="3"/>
+<path d="M136.6,100.2 A88,88 0 0 1 171.9,117.2 L149.4,145.3 A52,52 0 0 0 128.6,135.3 Z" fill="#960000" stroke="#fff" stroke-width="3"/>
+<path d="M171.9,117.2 A88,88 0 0 1 196.3,147.8 L163.9,163.4 A52,52 0 0 0 149.4,145.3 Z" fill="#A05024" stroke="#fff" stroke-width="3"/>
+<path d="M196.3,147.8 A88,88 0 0 1 205.0,186.0 L169.0,186.0 A52,52 0 0 0 163.9,163.4 Z" fill="#F000F0" stroke="#fff" stroke-width="3"/>
+<line x1="117.0" y1="186" x2="42.9" y2="169.1" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+<circle cx="117.0" cy="186" r="11" fill="#222"/>
+<text x="117.0" y="232" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2433">0</text>
+<rect x="16" y="244" width="202" height="32" fill="#C8FAFA"/>
+<text x="117.0" y="266" text-anchor="middle" font-size="13" fill="#000">No Stress : ไม่มีภาวะความร้อน</text>
+<text x="339.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ในอีก 30 วัน</text>
+<path d="M251.0,186.0 A88,88 0 0 1 259.7,147.8 L292.1,163.4 A52,52 0 0 0 287.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
+<path d="M259.7,147.8 A88,88 0 0 1 284.1,117.2 L306.6,145.3 A52,52 0 0 0 292.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
+<path d="M284.1,117.2 A88,88 0 0 1 319.4,100.2 L327.4,135.3 A52,52 0 0 0 306.6,145.3 Z" fill="#FAAA0A" stroke="#fff" stroke-width="3"/>
+<path d="M319.4,100.2 A88,88 0 0 1 358.6,100.2 L350.6,135.3 A52,52 0 0 0 327.4,135.3 Z" fill="#F00000" stroke="#fff" stroke-width="3"/>
+<path d="M358.6,100.2 A88,88 0 0 1 393.9,117.2 L371.4,145.3 A52,52 0 0 0 350.6,135.3 Z" fill="#960000" stroke="#fff" stroke-width="3"/>
+<path d="M393.9,117.2 A88,88 0 0 1 418.3,147.8 L385.9,163.4 A52,52 0 0 0 371.4,145.3 Z" fill="#A05024" stroke="#fff" stroke-width="3"/>
+<path d="M418.3,147.8 A88,88 0 0 1 427.0,186.0 L391.0,186.0 A52,52 0 0 0 385.9,163.4 Z" fill="#F000F0" stroke="#fff" stroke-width="3"/>
+<line x1="339.0" y1="186" x2="264.9" y2="169.1" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+<circle cx="339.0" cy="186" r="11" fill="#222"/>
+<text x="339.0" y="232" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2433">0</text>
+<rect x="238" y="244" width="202" height="32" fill="#C8FAFA"/>
+<text x="339.0" y="266" text-anchor="middle" font-size="13" fill="#000">No Stress : ไม่มีภาวะความร้อน</text>
+<text x="339.0" y="294" text-anchor="middle" font-size="13" fill="#5b6475">พยากรณ์ (ทดสอบ)</text>
+<text x="561.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ในอีก 60 วัน</text>
+<path d="M473.0,186.0 A88,88 0 0 1 481.7,147.8 L514.1,163.4 A52,52 0 0 0 509.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
+<path d="M481.7,147.8 A88,88 0 0 1 506.1,117.2 L528.6,145.3 A52,52 0 0 0 514.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
+<path d="M506.1,117.2 A88,88 0 0 1 541.4,100.2 L549.4,135.3 A52,52 0 0 0 528.6,145.3 Z" fill="#FAAA0A" stroke="#fff" stroke-width="3"/>
+<path d="M541.4,100.2 A88,88 0 0 1 580.6,100.2 L572.6,135.3 A52,52 0 0 0 549.4,135.3 Z" fill="#F00000" stroke="#fff" stroke-width="3"/>
+<path d="M580.6,100.2 A88,88 0 0 1 615.9,117.2 L593.4,145.3 A52,52 0 0 0 572.6,135.3 Z" fill="#960000" stroke="#fff" stroke-width="3"/>
+<path d="M615.9,117.2 A88,88 0 0 1 640.3,147.8 L607.9,163.4 A52,52 0 0 0 593.4,145.3 Z" fill="#A05024" stroke="#fff" stroke-width="3"/>
+<path d="M640.3,147.8 A88,88 0 0 1 649.0,186.0 L613.0,186.0 A52,52 0 0 0 607.9,163.4 Z" fill="#F000F0" stroke="#fff" stroke-width="3"/>
+<line x1="561.0" y1="186" x2="486.9" y2="169.1" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+<circle cx="561.0" cy="186" r="11" fill="#222"/>
+<text x="561.0" y="232" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2433">0</text>
+<rect x="460" y="244" width="202" height="32" fill="#C8FAFA"/>
+<text x="561.0" y="266" text-anchor="middle" font-size="13" fill="#000">No Stress : ไม่มีภาวะความร้อน</text>
+<text x="561.0" y="294" text-anchor="middle" font-size="13" fill="#5b6475">พยากรณ์ (ทดสอบ)</text>
+<text x="783.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ในอีก 90 วัน</text>
+<path d="M695.0,186.0 A88,88 0 0 1 703.7,147.8 L736.1,163.4 A52,52 0 0 0 731.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
+<path d="M703.7,147.8 A88,88 0 0 1 728.1,117.2 L750.6,145.3 A52,52 0 0 0 736.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
+<path d="M728.1,117.2 A88,88 0 0 1 763.4,100.2 L771.4,135.3 A52,52 0 0 0 750.6,145.3 Z" fill="#FAAA0A" stroke="#fff" stroke-width="3"/>
+<path d="M763.4,100.2 A88,88 0 0 1 802.6,100.2 L794.6,135.3 A52,52 0 0 0 771.4,135.3 Z" fill="#F00000" stroke="#fff" stroke-width="3"/>
+<path d="M802.6,100.2 A88,88 0 0 1 837.9,117.2 L815.4,145.3 A52,52 0 0 0 794.6,135.3 Z" fill="#960000" stroke="#fff" stroke-width="3"/>
+<path d="M837.9,117.2 A88,88 0 0 1 862.3,147.8 L829.9,163.4 A52,52 0 0 0 815.4,145.3 Z" fill="#A05024" stroke="#fff" stroke-width="3"/>
+<path d="M862.3,147.8 A88,88 0 0 1 871.0,186.0 L835.0,186.0 A52,52 0 0 0 829.9,163.4 Z" fill="#F000F0" stroke="#fff" stroke-width="3"/>
+<line x1="783.0" y1="186" x2="708.9" y2="169.1" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+<circle cx="783.0" cy="186" r="11" fill="#222"/>
+<text x="783.0" y="232" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2433">0</text>
+<rect x="682" y="244" width="202" height="32" fill="#C8FAFA"/>
+<text x="783.0" y="266" text-anchor="middle" font-size="13" fill="#000">No Stress : ไม่มีภาวะความร้อน</text>
+<text x="783.0" y="294" text-anchor="middle" font-size="13" fill="#5b6475">พยากรณ์ (ทดสอบ)</text>
+<rect x="18.0" y="328" width="120.0" height="44" fill="#C8FAFA"/>
+<text x="78.0" y="346" text-anchor="middle" font-size="13" fill="#000">0  No Stress</text>
+<text x="78.0" y="364" text-anchor="middle" font-size="13" fill="#000">ไม่มีภาวะความร้อน</text>
+<rect x="142.0" y="328" width="120.0" height="44" fill="#FFF000"/>
+<text x="202.0" y="346" text-anchor="middle" font-size="13" fill="#000">1  Watch</text>
+<text x="202.0" y="364" text-anchor="middle" font-size="13" fill="#000">เฝ้าระวัง</text>
+<rect x="266.0" y="328" width="120.0" height="44" fill="#FAAA0A"/>
+<text x="326.0" y="346" text-anchor="middle" font-size="13" fill="#000">2  Warning</text>
+<text x="326.0" y="364" text-anchor="middle" font-size="13" fill="#000">เตือนภัย</text>
+<rect x="390.0" y="328" width="120.0" height="44" fill="#F00000"/>
+<text x="450.0" y="346" text-anchor="middle" font-size="13" fill="#fff">3  Alert 1</text>
+<text x="450.0" y="364" text-anchor="middle" font-size="13" fill="#fff">ภัยระดับ 1</text>
+<rect x="514.0" y="328" width="120.0" height="44" fill="#960000"/>
+<text x="574.0" y="346" text-anchor="middle" font-size="13" fill="#fff">4  Alert 2</text>
+<text x="574.0" y="364" text-anchor="middle" font-size="13" fill="#fff">ภัยระดับ 2</text>
+<rect x="638.0" y="328" width="120.0" height="44" fill="#A05024"/>
+<text x="698.0" y="346" text-anchor="middle" font-size="13" fill="#fff">5  Alert 3</text>
+<text x="698.0" y="364" text-anchor="middle" font-size="13" fill="#fff">ภัยระดับ 3</text>
+<rect x="762.0" y="328" width="120.0" height="44" fill="#F000F0"/>
+<text x="822.0" y="346" text-anchor="middle" font-size="13" fill="#fff">6  Alert 4</text>
+<text x="822.0" y="364" text-anchor="middle" font-size="13" fill="#fff">ภัยระดับ 4</text>
+</svg>
