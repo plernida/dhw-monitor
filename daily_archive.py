@@ -60,15 +60,16 @@ LAYERS = {
     "risk":      ("RISK_LEVEL", "uint8", 255, "risk"),
     "hss":       ("HSS", "uint8", 255, None),
     "baa":       ("BAA", "uint8", 255, "baa"),
-    "dhw":       ("DHW", "float32", -999.0, "dhw"),
-    "hotspot":   ("HOTSPOT", "float32", -999.0, "hotspot"),
+    "dhw":       ("DHW", "float32", -999.0, "dhw"),          # NOAA CRW (original definition, 12 weeks)
+    "hotspot":   ("HOTSPOT", "float32", -999.0, "hotspot"),  # NOAA CRW (daily SST - MMM)
     "sst":       ("CRW_SST", "float32", -999.0, "sst"),
     "sst_adj":   ("SST_BUOY", "float32", -999.0, "sst"),   # SST' = CRW + Delta on this day
     "sst5d_adj": ("SST_5D", "float32", -999.0, None),
     "sst_delta": ("SST_ADJ", "float32", -999.0, None),
     "mmm_adj":   ("MMM_ADJ", "float32", -999.0, None),
     "threshold": ("THRESHOLD", "float32", -999.0, None),
-    "hsa":       ("HSA", "float32", -999.0, "hsa"),          # project 30-day heat accumulation (degC-weeks)
+    "dhw_proj":  ("DHW_PROJ", "float32", -999.0, "hsa"),     # project DHW: six 5-day blocks over threshold x 5/7 (degC-weeks)
+    "hotspot_proj": ("HOTSPOT_PROJ", "float32", -999.0, "hotspot"),  # project HotSpot: latest 5-day mean - threshold
     "ssta":      ("SSTA", "float32", -999.0, "ssta"),        # CRW SST anomaly (vs NOAA daily climatology 1985-2012)
     "ssta_adj":  ("SSTA_ADJ", "float32", -999.0, "ssta"),    # buoy-reanalysed SST anomaly (= ssta without buoys)
     "sst_pred_m1": ("SST_PRED_M1", "float32", -999.0, "sst"),    # predicted mean SST, days 1-30 (CRW, test)
@@ -219,7 +220,7 @@ def update_timeseries(rows_by_day, name="station_timeseries.csv", key="station",
     if new.empty:
         return
     cols = cols or ["date", "station", "region", "lat", "lon", "sst", "sst_5d", "sst_buoy_adj", "hotspot", "dhw", "baa",
-                    "threshold", "hss", "hss_blocks", "hsa", "risk_level"]
+                    "threshold", "hss", "hss_blocks", "hotspot_proj", "dhw_proj", "risk_level"]
     new = new[[c for c in cols if c in new.columns]]
     if os.path.exists(p):
         old = pd.read_csv(p, encoding="utf-8-sig")
@@ -308,7 +309,8 @@ def main():
     update_timeseries(done)
     update_timeseries(done_b, "buoy_timeseries.csv", "buoy_id",
                       ["date", "buoy_id", "site_name", "area", "province", "source", "buoy_days_30", "temp_today", "temp_5d",
-                       "threshold", "hss", "hss_blocks", "hsa", "latest_date", "latest_hss", "latest_hsa",
+                       "threshold", "hss", "hss_blocks", "hotspot_proj", "dhw_proj", "latest_date", "latest_hss",
+                       "latest_hotspot_proj", "latest_dhw_proj",
                        "hss_d1-30", "hss_d31-60", "hss_d61-90"])
     for f in ("legend_project_risk.json", "legend_noaa_baa.json"):
         os.makedirs(os.path.join(ARCHIVE, "legends"), exist_ok=True)

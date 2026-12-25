@@ -288,7 +288,7 @@ def blocks30(sst30, thr, block=5, min_days=3):
 
 
 def hsa30(sst30, thr, block=5, min_days=3):
-    """Project 30-day heat accumulation (degC-weeks): for each of the six 5-day blocks, the part of the block mean
+    """Project DHW = 30-day heat accumulation (degC-weeks): for each of the six 5-day blocks, the part of the block mean
     above the threshold (0 when not above), times 5 days, summed over the 6 blocks and divided by 7.
     Same blocks as hss30; HSS counts the blocks above the threshold, HSA adds up how far above they are."""
     ex = blocks30(sst30, thr, block, min_days)
@@ -297,6 +297,13 @@ def hsa30(sst30, thr, block=5, min_days=3):
     s = np.asarray(s, "float32")
     s[np.all(np.isnan(ex), axis=0)] = np.nan
     return s
+
+
+def hotspot_proj30(sst30, thr, block=5, min_days=3):
+    """Project HotSpot (degC): mean of the latest 5-day block minus the project threshold (MMM' + delta);
+    negative values are set to 0. NOAA's HotSpot (daily SST - MMM) is kept separately."""
+    ex = blocks30(sst30, thr, block, min_days)[-1]
+    return np.where(np.isnan(ex), np.nan, np.maximum(ex, 0.0)).astype("float32")
 
 
 def block_flags(sst30, thr):
@@ -473,10 +480,14 @@ def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL
                    mmm_bias=round(m_j, 3), delta=delta, threshold=round(theta, 3),
                    hss=None if np.isnan(h) else int(h))
         hsa = hsa30(t30.values[:, None], np.array([theta]))[0]
-        row.update(hss_blocks=block_flags(t30.values, theta), hsa=None if np.isnan(hsa) else round(float(hsa), 2))
+        hsp = hotspot_proj30(t30.values[:, None], np.array([theta]))[0]
+        row.update(hss_blocks=block_flags(t30.values, theta),
+                   hotspot_proj=None if np.isnan(hsp) else round(float(hsp), 2),
+                   dhw_proj=None if np.isnan(hsa) else round(float(hsa), 2))
         # latest day of the buoy itself: buoy data can be newer than CRW (CRW lags ~2 days). The 30 days end on the
         # newest buoy day; days without buoy data use SST' (available up to the CRW day only).
-        latest = dict(latest_date=row["date"], latest_hss=row["hss"], latest_hsa=row["hsa"],
+        latest = dict(latest_date=row["date"], latest_hss=row["hss"], latest_hotspot_proj=row["hotspot_proj"],
+                      latest_dhw_proj=row["dhw_proj"],
                       latest_blocks=row["hss_blocks"], latest_temp=row["temp_today"], latest_days_ahead=0)
         if D is not None and used:
             ob = D[D.buoy_id == s.buoy_id].dropna(subset=[BUOY_TEMP_COLUMN]).set_index("date")[BUOY_TEMP_COLUMN]
@@ -487,8 +498,10 @@ def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL
                 t2 = t2.where(t2.notna(), series.reindex(span2)).values
                 h2 = hss30(t2[:, None], np.array([theta]))[0]
                 a2 = hsa30(t2[:, None], np.array([theta]))[0]
+                p2 = hotspot_proj30(t2[:, None], np.array([theta]))[0]
                 latest = dict(latest_date=f"{dl:%Y-%m-%d}", latest_hss=None if np.isnan(h2) else int(h2),
-                              latest_hsa=None if np.isnan(a2) else round(float(a2), 2),
+                              latest_hotspot_proj=None if np.isnan(p2) else round(float(p2), 2),
+                              latest_dhw_proj=None if np.isnan(a2) else round(float(a2), 2),
                               latest_blocks=block_flags(t2, theta), latest_temp=round(float(ob[dl]), 2),
                               latest_days_ahead=int((dl - dates[i]).days))
         row.update(latest)
@@ -618,7 +631,8 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
     winp = sstp[-30:]
     thr = mmm + dmmm + map_delta(lat, lon)               # bleaching threshold of every map cell = MMM' + delta
     h = hss30(winp, thr)
-    hsa = hsa30(winp, thr)
+    hsa = hsa30(winp, thr)                               # project DHW
+    hsp = hotspot_proj30(winp, thr)                      # project HotSpot
     rk = risk_level(h)
     with np.errstate(all="ignore"):
         sst5 = np.nanmean(winp[-5:], axis=0)
@@ -636,7 +650,8 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
               "BAA": (b, "level", "NOAA Bleaching Alert Area 0-7 (-1 no data)"),
               "THRESHOLD": (thr, "degC", f"Project bleaching threshold MMM + delta (default {THRESHOLD_ADD}, threshold_areas.csv)"),
               "HSS": (h, "count", "Project 30-day Heat Stress Score 0-6"),
-              "HSA": (hsa, "degC-weeks", "Project 30-day heat accumulation: sum of (5-day mean - threshold) > 0 x 5 / 7"),
+              "DHW_PROJ": (hsa, "degC-weeks", "Project DHW: sum over six 5-day blocks of (block mean - threshold) > 0, x 5 / 7"),
+              "HOTSPOT_PROJ": (hsp, "degC", "Project HotSpot: latest 5-day mean SST' - threshold (MMM' + delta), negative = 0"),
               "RISK_LEVEL": (rk, "level", "Project Bleaching Risk Level 0-6 (-1 no data)")}
     # SST anomaly (CRW and buoy-reanalysed) and gridded SST prediction from CRW
     cm = read_clim_month(lat, lon)
@@ -675,6 +690,7 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
         tsp = sstp[:, iy, ix]                               # SST' (buoy-corrected) for the current HSS
         h_st = hss30(tsp[-30:, None], np.array([threshold_crw]))[0]
         hsa_st = hsa30(tsp[-30:, None], np.array([threshold_crw]))[0]
+        hsp_st = hotspot_proj30(tsp[-30:, None], np.array([threshold_crw]))[0]
         rows.append(dict(station=r.station, name_th=getattr(r, "name_th", "") if isinstance(getattr(r, "name_th", ""), str) else "",
                          lat=r.lat, lon=r.lon, date=f"{day:%Y-%m-%d}",
                          region=getattr(r, "region", ""),
@@ -685,7 +701,8 @@ def compute_day(dates, lat, lon, sst, extra, i, mmm=None, verbose=True):
                          mmm_station=r.mmm_ctms, delta=r.delta, threshold=round(threshold_crw, 3),
                          hss=None if np.isnan(h_st) else int(h_st),
                          hss_blocks=block_flags(tsp[-30:], threshold_crw),
-                         hsa=None if np.isnan(hsa_st) else round(float(hsa_st), 2),
+                         hotspot_proj=None if np.isnan(hsp_st) else round(float(hsp_st), 2),
+                         dhw_proj=None if np.isnan(hsa_st) else round(float(hsa_st), 2),
                          risk_level=None if np.isnan(h_st) else int(h_st),
                          risk_name=None if np.isnan(h_st) else RISK_NAMES[int(h_st)],
                          risk_name_th=None if np.isnan(h_st) else RISK_NAMES_TH[int(h_st)],
