@@ -119,6 +119,62 @@
    "nodata": -999.0,
    "cog": "https://plernida.github.io/dhw-monitor/archive/cog/threshold/threshold_{YYYYMMDD}.tif",
    "png": null
+  },
+  "ssta": {
+   "variable": "SSTA",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/ssta/ssta_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/ssta/ssta_{YYYYMMDD}.png"
+  },
+  "ssta_adj": {
+   "variable": "SSTA_ADJ",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/ssta_adj/ssta_adj_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/ssta_adj/ssta_adj_{YYYYMMDD}.png"
+  },
+  "sst_pred_m1": {
+   "variable": "SST_PRED_M1",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst_pred_m1/sst_pred_m1_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/sst_pred_m1/sst_pred_m1_{YYYYMMDD}.png"
+  },
+  "sst_pred_m2": {
+   "variable": "SST_PRED_M2",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst_pred_m2/sst_pred_m2_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/sst_pred_m2/sst_pred_m2_{YYYYMMDD}.png"
+  },
+  "sst_pred_m3": {
+   "variable": "SST_PRED_M3",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/sst_pred_m3/sst_pred_m3_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/sst_pred_m3/sst_pred_m3_{YYYYMMDD}.png"
+  },
+  "ssta_pred_m1": {
+   "variable": "SSTA_PRED_M1",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/ssta_pred_m1/ssta_pred_m1_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/ssta_pred_m1/ssta_pred_m1_{YYYYMMDD}.png"
+  },
+  "ssta_pred_m2": {
+   "variable": "SSTA_PRED_M2",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/ssta_pred_m2/ssta_pred_m2_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/ssta_pred_m2/ssta_pred_m2_{YYYYMMDD}.png"
+  },
+  "ssta_pred_m3": {
+   "variable": "SSTA_PRED_M3",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/ssta_pred_m3/ssta_pred_m3_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/ssta_pred_m3/ssta_pred_m3_{YYYYMMDD}.png"
   }
  },
  "stations": {
@@ -134,5 +190,5 @@
   "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
   "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
  },
- "updated_utc": "2026-12-25T00:00:51Z"
+ "updated_utc": "2026-12-25T00:38:48Z"
 }
