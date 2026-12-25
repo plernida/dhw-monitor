@@ -1,11 +1,11 @@
-﻿buoy_id,site_name,latitude,longitude,area,region,nearest_logger,mmm_bias,delta,active,coord_source,note
-BUOY-1,สีชัง 1,13.16726,100.82062,เกาะสีชัง,east,EGTDL11,,1.0,1,candidate S01,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-2,สีชัง 2,13.11857,100.80789,เกาะสีชัง,east,EGTDL12,,1.0,1,candidate S02,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-3,ล้าน 1,12.90271,100.78353,เกาะล้าน,east,EGTDL13,,1.0,1,candidate S03,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-4,ล้าน 2,12.94661,100.79155,เกาะล้าน,east,EGTDL13,,1.0,1,candidate S04,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-5,แสมสาร 1,12.59674,100.96488,แสมสาร,east,EGTDL15,,1.0,1,candidate S06,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-6,แสมสาร 2,12.51743,100.9711,แสมสาร,east,EGTDL15,,1.0,1,candidate S07,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-7,มัน 1,12.61477,101.68624,เกาะมัน,east,EGTDL5,,0.75,1,candidate S09,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-8,มัน 2,12.60929,101.68579,เกาะมัน,east,EGTDL6,,0.75,1,candidate S10,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-9,มัน 3,12.59725,101.69448,เกาะมัน,east,EGTDL6,,0.75,1,candidate S11,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
-BUOY-10,มัน 4,12.55327,101.70389,เกาะมัน,east,EGTDL6,,0.75,1,candidate S12,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+﻿buoy_id,site_name,latitude,longitude,area,province,region,nearest_logger,mmm_bias,delta,active,coord_source,note
+BUOY-1,สีชัง 1,13.16726,100.82062,เกาะสีชัง,ชลบุรี,east,EGTDL11,,1.0,1,candidate S01,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-2,สีชัง 2,13.11857,100.80789,เกาะสีชัง,ชลบุรี,east,EGTDL12,,1.0,1,candidate S02,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-3,ล้าน 1,12.90271,100.78353,เกาะล้าน,ชลบุรี,east,EGTDL13,,1.0,1,candidate S03,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-4,ล้าน 2,12.94661,100.79155,เกาะล้าน,ชลบุรี,east,EGTDL13,,1.0,1,candidate S04,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-5,แสมสาร 1,12.59674,100.96488,แสมสาร,ชลบุรี,east,EGTDL15,,1.0,1,candidate S06,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-6,แสมสาร 2,12.51743,100.9711,แสมสาร,ชลบุรี,east,EGTDL15,,1.0,1,candidate S07,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-7,มัน 1,12.61477,101.68624,เกาะมัน,ระยอง,east,EGTDL5,,0.75,1,candidate S09,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-8,มัน 2,12.60929,101.68579,เกาะมัน,ระยอง,east,EGTDL6,,0.75,1,candidate S10,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-9,มัน 3,12.59725,101.69448,เกาะมัน,ระยอง,east,EGTDL6,,0.75,1,candidate S11,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
+BUOY-10,มัน 4,12.55327,101.70389,เกาะมัน,ระยอง,east,EGTDL6,,0.75,1,candidate S12,พิกัดจุดติดตั้งที่เสนอ (buoy_candidate_sites.csv) แก้เป็นพิกัดจริงจาก buoy_master.csv เมื่อติดตั้ง
