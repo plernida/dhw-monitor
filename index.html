@@ -32,8 +32,10 @@
       <option value="baa">NOAA Bleaching Alert Area</option>
       <option value="sst_adj">SST′ ปรับด้วยทุ่น (°C)</option>
       <option value="sst">SST NOAA CRW (°C)</option>
-      <option value="dhw">DHW (°C-weeks)</option>
-      <option value="hotspot">HotSpot (°C)</option>
+      <option value="dhw_proj">DHW โครงการ (°C-weeks, 30 วัน)</option>
+      <option value="hotspot_proj">HotSpot โครงการ (°C, เฉลี่ย 5 วัน − เกณฑ์)</option>
+      <option value="dhw">DHW NOAA CRW (°C-weeks, 12 สัปดาห์)</option>
+      <option value="hotspot">HotSpot NOAA CRW (°C)</option>
       <option value="ssta_adj">SST Anomaly ปรับด้วยทุ่น (°C)</option>
       <option value="ssta">SST Anomaly NOAA CRW (°C)</option>
       <option value="sst_pred_m1">SST พยากรณ์ 1–30 วัน (ทดสอบ)</option>
@@ -65,6 +67,8 @@ const LEG = {
 const SSTA_LEG = ["−3 °C", "+3 °C", "linear-gradient(90deg,#053061,#4393c3,#f7f7f7,#d6604d,#67001f)"];
 ["ssta", "ssta_adj", "ssta_pred_m1", "ssta_pred_m2", "ssta_pred_m3"].forEach(k => LEG[k] = SSTA_LEG);
 ["sst_pred_m1", "sst_pred_m2", "sst_pred_m3"].forEach(k => LEG[k] = LEG.sst);
+LEG.dhw_proj = ["0", "4 °C-weeks", "linear-gradient(90deg,#ffffcc,#feb24c,#fc4e2a,#800026)"];
+LEG.hotspot_proj = LEG.hotspot;
 
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 const abs = u => /^https?:/.test(u) ? u : BASE + u;
@@ -151,7 +155,8 @@ async function probe(e) {
   if (lat < b.south || lat > b.north || lng < b.west || lng > b.east) return;
   const out = [];
   for (const [lay, lab, unit] of [["sst", "SST CRW", "°C"], ["sst_adj", "SST′ (ทุ่น)", "°C"], ["threshold", "เกณฑ์", "°C"],
-                                  ["hss", "HSS", ""], ["dhw", "DHW", "°C-wk"], ["baa", "BAA", ""],
+                                  ["hss", "HSS", ""], ["hotspot_proj", "HotSpot โครงการ", "°C"], ["dhw_proj", "DHW โครงการ", "°C-wk"],
+                                  ["hotspot", "HotSpot NOAA", "°C"], ["dhw", "DHW NOAA", "°C-wk"], ["baa", "BAA NOAA", ""],
                                   ["ssta_adj", "SSTA′", "°C"], ["sst_pred_m1", "SST พยากรณ์ 1–30 วัน", "°C"]]) {
     if (!idx.layers[lay]) continue;
     let img; try { img = await cog(lay, d); } catch (e) { delete tiffCache[abs(fill(idx.layers[lay].cog, d))]; continue; }

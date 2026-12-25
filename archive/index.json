@@ -120,12 +120,19 @@
    "cog": "https://plernida.github.io/dhw-monitor/archive/cog/threshold/threshold_{YYYYMMDD}.tif",
    "png": null
   },
-  "hsa": {
-   "variable": "HSA",
+  "dhw_proj": {
+   "variable": "DHW_PROJ",
    "dtype": "float32",
    "nodata": -999.0,
-   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/hsa/hsa_{YYYYMMDD}.tif",
-   "png": "https://plernida.github.io/dhw-monitor/archive/png/hsa/hsa_{YYYYMMDD}.png"
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/dhw_proj/dhw_proj_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/dhw_proj/dhw_proj_{YYYYMMDD}.png"
+  },
+  "hotspot_proj": {
+   "variable": "HOTSPOT_PROJ",
+   "dtype": "float32",
+   "nodata": -999.0,
+   "cog": "https://plernida.github.io/dhw-monitor/archive/cog/hotspot_proj/hotspot_proj_{YYYYMMDD}.tif",
+   "png": "https://plernida.github.io/dhw-monitor/archive/png/hotspot_proj/hotspot_proj_{YYYYMMDD}.png"
   },
   "ssta": {
    "variable": "SSTA",
@@ -200,5 +207,5 @@
   "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
   "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
  },
- "updated_utc": "2026-12-25T02:32:22Z"
+ "updated_utc": "2026-12-25T02:57:01Z"
 }
