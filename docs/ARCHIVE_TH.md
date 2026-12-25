@@ -35,7 +35,8 @@
 |---|---|---|
 | `risk` | ระดับความเสี่ยงฟอกขาว 0–6 (= HSS, สี NOAA) | uint8 / 255 |
 | `hss` | Heat Stress Score 0–6 | uint8 / 255 |
-| `hsa` | ความร้อนสะสม 30 วัน (โครงการ): รวมส่วนที่ค่าเฉลี่ย 5 วันเกินเกณฑ์ของ 6 ช่วง × 5 ÷ 7 (°C-สัปดาห์) | float32 / −999 |
+| `hotspot_proj` | HotSpot โครงการ = ค่าเฉลี่ย 5 วันล่าสุดของ SST′ − เกณฑ์ (MMM′ + δ), ค่าติดลบ = 0 (°C) | float32 / −999 |
+| `dhw_proj` | DHW โครงการ = รวมส่วนที่ค่าเฉลี่ยแต่ละช่วง 5 วันเกินเกณฑ์ ของ 6 ช่วง (30 วัน) × 5 ÷ 7 (°C-สัปดาห์) | float32 / −999 |
 | `baa` | NOAA Bleaching Alert Area 0–7 | uint8 / 255 |
 | `sst` | SST NOAA CRW (°C) | float32 / −999 |
 | `sst_adj` | SST′ = CRW + Δ ทุ่น ของวันนั้น (°C) | float32 / −999 |
@@ -43,7 +44,7 @@
 | `sst_delta` | ค่าปรับจากทุ่น Δ (0 = ไม่มีทุ่น) | float32 / −999 |
 | `mmm_adj` | ค่าปรับ MMM จากทุ่น | float32 / −999 |
 | `threshold` | เกณฑ์ฟอกขาว MMM′ + δ (°C) | float32 / −999 |
-| `dhw`, `hotspot` | NOAA DHW (°C-weeks), HotSpot (°C) | float32 / −999 |
+| `dhw`, `hotspot` | **NOAA CRW ดั้งเดิม**: DHW (12 สัปดาห์, °C-weeks), HotSpot = SST รายวัน − MMM (°C) | float32 / −999 |
 | `ssta` | SST Anomaly = CRW SST − climatology รายวัน (นิยามเดียวกับ NOAA) | float32 / −999 |
 | `ssta_adj` | SST Anomaly ปรับด้วยทุ่น = SST′ − (climatology + ΔMMM) เท่ากับ `ssta` เมื่อไม่มีทุ่น | float32 / −999 |
 | `sst_pred_m1` … `m3` | SST พยากรณ์เฉลี่ย 1–30, 31–60, 61–90 วัน จาก CRW (ทดสอบ) | float32 / −999 |
@@ -75,8 +76,8 @@
 
 ### ฟิลด์เพิ่มในตารางทุ่นและสถานี
 - `hss_blocks`: คะแนนของ 6 ช่วง เรียงจากเก่าไปใหม่ เช่น `001111` (`-` = ข้อมูลไม่พอ)
-- `hsa`: ความร้อนสะสม 30 วัน (°C-สัปดาห์)
-- ทุ่น: `latest_date`, `latest_hss`, `latest_blocks`, `latest_hsa`, `latest_temp`, `latest_days_ahead`
+- `hotspot_proj`, `dhw_proj`: HotSpot และ DHW ของโครงการ (`hotspot`, `dhw` ในตารางสถานี = ค่าของ NOAA)
+- ทุ่น: `latest_date`, `latest_hss`, `latest_blocks`, `latest_hotspot_proj`, `latest_dhw_proj`, `latest_temp`, `latest_days_ahead`
   - คิดถึงวันล่าสุดที่ทุ่นมีข้อมูล ซึ่งอาจใหม่กว่าดาวเทียม (ดาวเทียมช้ากว่าวันจริงราว 2 วัน)
   - วันที่ไม่มีข้อมูลทุ่นใช้ SST′
   - มาตรวัด "ปัจจุบัน" ใช้ค่านี้ เมื่อมีวันที่ใหม่กว่า
