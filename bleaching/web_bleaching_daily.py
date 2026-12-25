@@ -437,6 +437,7 @@ def buoy_stations(dates, i0, i, lat, lon, sst, sstp, mmm, dmmm, bstat, valid, CL
         source = ("buoy" if n_obs >= 24 else "buoy + CRW reanalysis") if used else \
                  ("CRW reanalysed by nearby buoy" if nb else "CRW (waiting for buoy data)")
         row = dict(buoy_id=s.buoy_id, site_name=getattr(s, "site_name", ""), area=getattr(s, "area", ""),
+                   province=getattr(s, "province", "") if isinstance(getattr(s, "province", ""), str) else "",
                    lat=float(s.latitude), lon=float(s.longitude), date=f"{dates[i]:%Y-%m-%d}",
                    buoy_used=used, buoy_days_30=n_obs, source=source,
                    temp_today=None if np.isnan(t30.iloc[-1]) else round(float(t30.iloc[-1]), 2),

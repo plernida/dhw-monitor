@@ -152,6 +152,14 @@ def write_cog(path, arr, lat, lon, dtype, nodata, desc, units):
     os.replace(tmp, path)
 
 
+def rows_to_csv(rows, path):
+    """Station / buoy rows -> CSV (UTF-8 with BOM so Excel shows Thai); list-valued fields are left out."""
+    df = pd.DataFrame(W.clean(rows))
+    if not df.empty:
+        df = df[[k for k in df.columns if not df[k].map(lambda v: isinstance(v, (list, dict))).any()]]
+    df.to_csv(path, index=False, encoding="utf-8-sig")
+
+
 def url(rel):
     return (BASE_URL.rstrip("/") + "/" + rel) if BASE_URL else rel
 
@@ -179,11 +187,15 @@ def archive_day(R, force=False):
         os.makedirs(os.path.dirname(os.path.join(ARCHIVE, rel)), exist_ok=True)
         json.dump(W.clean(data), open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8"), ensure_ascii=False)
         files[f"stations_{sub}"] = rel
+        rows_to_csv(data, os.path.join(ARCHIVE, rel[:-5] + ".csv"))
+        files[f"stations_{sub}_csv"] = rel[:-5] + ".csv"
     # buoy stations (project level 0-6 now + forecast) and gauges of buoys and Data Logger stations
     rel = f"stations/buoy/buoy_stations_{tag}.json"
     os.makedirs(os.path.join(ARCHIVE, "stations", "buoy"), exist_ok=True)
     json.dump(W.clean(R["buoys"]), open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     files["stations_buoy"] = rel
+    rows_to_csv(R["buoys"], os.path.join(ARCHIVE, rel[:-5] + ".csv"))
+    files["stations_buoy_csv"] = rel[:-5] + ".csv"
     fc = {f["station"]: f for f in R["fc_rows"]}
     gauges = [(b["buoy_id"], b) for b in R["buoys"]]
     for r in R["rows"]:
@@ -233,6 +245,9 @@ def update_index(lat, lon):
                         "forecast": url("stations/forecast/station_forecast_{YYYYMMDD}.json"),
                         "timeseries": url("stations/station_timeseries.csv"),
                         "buoy": url("stations/buoy/buoy_stations_{YYYYMMDD}.json"),
+                        "buoy_csv": url("stations/buoy/buoy_stations_{YYYYMMDD}.csv"),
+                        "daily_csv": url("stations/daily/station_daily_{YYYYMMDD}.csv"),
+                        "forecast_csv": url("stations/forecast/station_forecast_{YYYYMMDD}.csv"),
                         "buoy_timeseries": url("stations/buoy_timeseries.csv"),
                         "gauge": url("gauge/{YYYYMMDD}/{ID}.svg"),
                         "geojson": url("stations/stations.geojson")},
@@ -287,7 +302,7 @@ def main():
               f"stations = {len(R['rows'])}, forecasts = {len(R['fc_rows'])}", flush=True)
     update_timeseries(done)
     update_timeseries(done_b, "buoy_timeseries.csv", "buoy_id",
-                      ["date", "buoy_id", "site_name", "area", "source", "buoy_days_30", "temp_today", "temp_5d",
+                      ["date", "buoy_id", "site_name", "area", "province", "source", "buoy_days_30", "temp_today", "temp_5d",
                        "threshold", "hss", "hss_d1-30", "hss_d31-60", "hss_d61-90"])
     for f in ("legend_project_risk.json", "legend_noaa_baa.json"):
         os.makedirs(os.path.join(ARCHIVE, "legends"), exist_ok=True)
