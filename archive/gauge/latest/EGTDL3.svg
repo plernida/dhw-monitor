@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="Sarabun, 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif">
 <rect width="900" height="380" fill="#fff"/>
 <text x="16" y="30" font-size="21" font-weight="700" fill="#1d2433">EGTDL3  อ่าวเจ๊กแบ้ เกาะช้าง</text>
-<text x="16" y="54" font-size="13" fill="#5b6475">วันที่ 2026-12-23 · สถานี Data Logger (NOAA CRW) · เกณฑ์ฟอกขาว 31.312 °C · SST เฉลี่ย 5 วัน 30.59 °C</text>
+<text x="16" y="54" font-size="13" fill="#5b6475">วันที่ 2026-12-24 · สถานี Data Logger (NOAA CRW) · เกณฑ์ฟอกขาว 31.312 °C · SST เฉลี่ย 5 วัน 30.47 °C</text>
 <text x="117.0" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#1f4e9c">ปัจจุบัน</text>
 <path d="M29.0,186.0 A88,88 0 0 1 37.7,147.8 L70.1,163.4 A52,52 0 0 0 65.0,186.0 Z" fill="#C8FAFA" stroke="#fff" stroke-width="3"/>
 <path d="M37.7,147.8 A88,88 0 0 1 62.1,117.2 L84.6,145.3 A52,52 0 0 0 70.1,163.4 Z" fill="#FFF000" stroke="#fff" stroke-width="3"/>
