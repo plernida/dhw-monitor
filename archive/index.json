@@ -41,10 +41,11 @@
   "2026-12-23",
   "2026-12-24",
   "2026-12-25",
-  "2026-12-26"
+  "2026-12-26",
+  "2026-12-27"
  ],
  "first_date": "2026-12-09",
- "latest_date": "2026-12-26",
+ "latest_date": "2026-12-27",
  "layers": {
   "risk": {
    "variable": "RISK_LEVEL",
@@ -210,5 +211,5 @@
   "risk": "https://plernida.github.io/dhw-monitor/archive/legends/legend_project_risk.json",
   "baa": "https://plernida.github.io/dhw-monitor/archive/legends/legend_noaa_baa.json"
  },
- "updated_utc": "2026-12-28T07:08:04Z"
+ "updated_utc": "2026-12-29T07:31:59Z"
 }
