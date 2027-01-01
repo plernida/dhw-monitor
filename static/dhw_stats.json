@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "max_dhw": 6,
-  "avg_sst": 29.35,
-  "alert_area": 0.4,
-  "bleaching_area": 0.31
+  "avg_sst": 29.32,
+  "alert_area": 0.3,
+  "bleaching_area": 0.28
 }
